@@ -1,7 +1,7 @@
 {
   "name": "bybit-api",
   "version": "4.8.7",
-  "description": "Complete & robust Node.js SDK for Bybit's REST APIs and WebSockets, with TypeScript & strong end to end tests.",
+  "description": "Complete & robust Node.js SDK for Bybit's REST APIs and WebSockets, with TypeScript & strong end to end tests. Linked from Bybit's API docs.",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
   "files": [
