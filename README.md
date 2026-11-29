@@ -323,9 +323,13 @@ client
 
 ## WebSockets
 
+Spread Trading APIs (REST `/v5/spread/*`, WS `/v5/public/spread`, `spread.order`, `spread.execution`) go offline on **1 Dec 2026**; the SDK methods and types are deprecated. See the [Bybit announcement](https://t.me/Bybit_API_Announcements/478).
+
 The WebsocketClient will automatically use the latest V5 WebSocket endpoints by default. To use a different endpoint, use the `market` parameter. Except for the WebSocket API - this can be accessed without any special configuration.
 
 ## WebSocket Subscriptions - Consuming events
+
+`subscribeV5()` returns an array of promises, but they don't confirm the subscription: if the call opens a new connection, they resolve once the socket connects, before authentication and before the server confirms the topics. To know a subscription is active, listen for `'response'` events and check `isTopicSubscriptionSuccess(data)`, and handle `'exception'` events. See the [private WebSocket example](./examples/Websocket/Private/ws-private-v5.ts).
 
 Here's a minimal example for using the websocket client. For more complete examples, look into the ws-\* examples in the [examples](./examples/) folder in the repo on GitHub.
 

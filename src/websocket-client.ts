@@ -114,6 +114,18 @@ export class WebsocketClient extends BaseWebsocketClient<
 
   /**
    * Subscribe to V5 topics & track/persist them.
+   *
+   * Returns an array of promises; use Promise.all(...) to await them.
+   * If a connection must be opened, its promise resolves on connection, before
+   * authentication or subscription confirmation. Requests queued during connection
+   * or authentication resolve immediately, without waiting for confirmation.
+   * On an already connected (and, for private topics, authenticated) connection,
+   * promises resolve after sending, or after all requested batches are confirmed
+   * if promiseSubscribeRequests is enabled. Already tracked topics are skipped.
+   * Register a 'response' listener before subscribing and use
+   * isTopicSubscriptionSuccess to detect server confirmation; handle 'exception'
+   * events for errors. Enabling promiseSubscribeRequests does not change queue timing.
+   *
    * @param wsTopics - topic or list of topics
    * @param category - the API category this topic is for (e.g. "linear", or "event" for Event Contract public topics).
    * The value is only important when connecting to public topics and will be ignored for private topics.
@@ -258,6 +270,12 @@ export class WebsocketClient extends BaseWebsocketClient<
    * - Resubscribe after network issues is automatic.
    *
    * Call `unsubscribe(topics)` to remove topics
+   *
+   * Returns void, including when promiseSubscribeRequests is enabled; awaiting
+   * subscribe() does not wait for connection, authentication or confirmation.
+   * Register a 'response' listener before subscribing and use
+   * isTopicSubscriptionSuccess to detect server confirmation; handle 'exception'
+   * events for errors. For promises, use subscribeV5() and see its timing notes.
    */
   public subscribe(
     requests:
