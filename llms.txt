@@ -532,67 +532,6 @@ import { RestClientV5 } from '../../src/index';
 // console.log('openInterest: ', openInterest.result.list);
 
 ================
-File: examples/Websocket/Private/ws-private-v5.ts
-================
-/* eslint-disable @typescript-eslint/no-empty-function */
-import { DefaultLogger, WebsocketClient, WS_KEY_MAP } from '../../../src';
-⋮----
-// or
-// import { DefaultLogger, WS_KEY_MAP, WebsocketClient } from 'bybit-api';
-⋮----
-// Create & inject a custom logger to enable the trace logging level (empty function)
-⋮----
-// trace: (...params) => console.log('trace', ...params),
-⋮----
-/**
- * Prepare an instance of the WebSocket client. This client handles all aspects of connectivity for you:
- * - Connections are opened when you subscribe to topics
- * - If key & secret are provided, authentication is handled automatically
- * - If you subscribe to topics from different v5 products (e.g. spot and linear perps),
- *    subscription events are automatically routed to the different ws endpoints on bybit's side
- * - Heartbeats/ping/pong/reconnects are all handled automatically.
- *    If a connection drops, the client will clean it up, respawn a fresh connection and resubscribe for you.
- */
-⋮----
-// testnet: false,
-// demoTrading: false, // set testnet to false, if you plan on using demo trading
-⋮----
-// console.log('raw message received ', JSON.stringify(data, null, 2));
-⋮----
-// wsClient.on('exception', (data) => {
-//   console.error('ws exception: ', data);
-// });
-⋮----
-/**
- * For private V5 topics, us the subscribeV5() method on the ws client or use the original subscribe() method.
- *
- * Note: for private endpoints the "category" field is ignored since there is only one private endpoint
- * (compared to one public one per category).
- * The "category" is only needed for public topics since bybit has one endpoint for public events per category.
- */
-⋮----
-// wsClient.subscribeV5('execution.fast', 'linear');
-// wsClient.subscribeV5('execution.fast.linear', 'linear');
-// wsClient.subscribeV5('execution.fast.spot', 'spot');
-// wsClient.subscribeV5('execution.fast.option', 'option');
-⋮----
-/**
- * The following has the same effect as above, since there's only one private endpoint for V5 account topics:
- */
-// wsClient.subscribe('position');
-// wsClient.subscribe('execution');
-// wsClient.subscribe(['order', 'wallet', 'greek']);
-⋮----
-// To unsubscribe from topics (after a 5 second delay, in this example):
-// setTimeout(() => {
-//   console.log('unsubscribing');
-//   wsClient.unsubscribeV5('execution', 'linear');
-// }, 5 * 1000);
-⋮----
-// Topics are tracked per websocket type
-// Get a list of subscribed topics (e.g. for public v3 spot topics) (after a 5 second delay)
-
-================
 File: examples/Websocket/Public/ws-public-allLiquidations.ts
 ================
 import {
@@ -4345,176 +4284,6 @@ export interface PreUpgradeUSDCSessionSettlement {
 }
 
 ================
-File: src/types/response/v5-spreadtrading.ts
-================
-export interface SpreadInstrumentInfoV5 {
-  symbol: string;
-  contractType: 'FundingRateArb' | 'CarryTrade' | 'FutureSpread' | 'PerpBasis';
-  status: 'Trading' | 'Settling';
-  baseCoin: string;
-  quoteCoin: string;
-  settleCoin: string;
-  tickSize: string;
-  minPrice: string;
-  maxPrice: string;
-  lotSize: string;
-  minSize: string;
-  maxSize: string;
-  launchTime: string;
-  deliveryTime: string;
-  legs: {
-    symbol: string;
-    contractType: 'LinearPerpetual' | 'LinearFutures' | 'Spot';
-  }[];
-}
-⋮----
-export interface SpreadOrderbookResponseV5 {
-  s: string; // Symbol
-  b: [string, string][]; // Bids array [price, size]
-  a: [string, string][]; // Asks array [price, size]
-  u: number; // Update ID
-  ts: number; // Timestamp
-  seq: number; // Sequence
-  cts: number; // Cross timestamp
-}
-⋮----
-s: string; // Symbol
-b: [string, string][]; // Bids array [price, size]
-a: [string, string][]; // Asks array [price, size]
-u: number; // Update ID
-ts: number; // Timestamp
-seq: number; // Sequence
-cts: number; // Cross timestamp
-⋮----
-export interface SpreadTickerV5 {
-  symbol: string; // Spread combination symbol name
-  bidPrice: string; // Bid 1 price
-  bidSize: string; // Bid 1 size
-  askPrice: string; // Ask 1 price
-  askSize: string; // Ask 1 size
-  lastPrice: string; // Last trade price
-  highPrice24h: string; // The highest price in the last 24 hours
-  lowPrice24h: string; // The lowest price in the last 24 hours
-  prevPrice24h: string; // Price 24 hours ago
-  volume24h: string; // Volume for 24h
-}
-⋮----
-symbol: string; // Spread combination symbol name
-bidPrice: string; // Bid 1 price
-bidSize: string; // Bid 1 size
-askPrice: string; // Ask 1 price
-askSize: string; // Ask 1 size
-lastPrice: string; // Last trade price
-highPrice24h: string; // The highest price in the last 24 hours
-lowPrice24h: string; // The lowest price in the last 24 hours
-prevPrice24h: string; // Price 24 hours ago
-volume24h: string; // Volume for 24h
-⋮----
-export interface SpreadRecentTradeV5 {
-  execId: string; // Execution ID
-  symbol: string; // Spread combination symbol name
-  price: string; // Trade price
-  size: string; // Trade size
-  side: 'Buy' | 'Sell'; // Side of taker
-  time: string; // Trade time (ms)
-  seq?: string;
-}
-⋮----
-execId: string; // Execution ID
-symbol: string; // Spread combination symbol name
-price: string; // Trade price
-size: string; // Trade size
-side: 'Buy' | 'Sell'; // Side of taker
-time: string; // Trade time (ms)
-⋮----
-export interface SpreadOpenOrderV5 {
-  symbol: string;
-  baseCoin: string;
-  orderType: 'Market' | 'Limit';
-  orderLinkId: string;
-  side: 'Buy' | 'Sell';
-  timeInForce: 'GTC' | 'FOK' | 'IOC' | 'PostOnly';
-  orderId: string;
-  leavesQty: string;
-  orderStatus: 'New' | 'PartiallyFilled';
-  cumExecQty: string;
-  price: string;
-  qty: string;
-  createdTime: string;
-  updatedTime: string;
-}
-⋮----
-export interface SpreadOrderHistoryV5 {
-  symbol: string;
-  orderType: 'Market' | 'Limit';
-  orderLinkId: string;
-  orderId: string;
-  contractType: 'FundingRateArb' | 'CarryTrade' | 'FutureSpread' | 'PerpBasis';
-  orderStatus: 'Rejected' | 'Cancelled' | 'Filled';
-  price: string;
-  orderQty: string;
-  timeInForce: 'GTC' | 'FOK' | 'IOC' | 'PostOnly';
-  baseCoin: string;
-  createdAt: string;
-  updatedAt: string;
-  side: 'Buy' | 'Sell';
-  leavesQty: string;
-  settleCoin: string;
-  cumExecQty: string;
-  qty: string;
-  leg1Symbol: string;
-  leg1ProdType: 'Futures' | 'Spot';
-  leg1OrderId: string;
-  leg1Side: string;
-  leg2ProdType: 'Futures' | 'Spot';
-  leg2OrderId: string;
-  leg2Symbol: string;
-  leg2Side: string;
-  cxlRejReason: string;
-  cumFeeDetail?: Record<string, string>; // Cumulative trading fee details instead of cumExecFee
-}
-⋮----
-cumFeeDetail?: Record<string, string>; // Cumulative trading fee details instead of cumExecFee
-⋮----
-export interface SpreadTradeLegV5 {
-  symbol: string;
-  side: 'Buy' | 'Sell';
-  execPrice: string;
-  execTime: string;
-  execValue: string;
-  execType: string;
-  category: 'linear' | 'spot';
-  execQty: string;
-  execFee: string;
-  feeCurrency: string; // Trading fee currency
-  execId: string;
-}
-⋮----
-feeCurrency: string; // Trading fee currency
-⋮----
-export interface SpreadTradeV5 {
-  symbol: string;
-  orderLinkId: string;
-  side: 'Buy' | 'Sell';
-  orderId: string;
-  execPrice: string;
-  execTime: string;
-  execType: 'Trade';
-  execQty: string;
-  execId: string;
-  legs: SpreadTradeLegV5[];
-  extraFees: string;
-}
-⋮----
-/** GET /v5/spread/max-qty */
-export interface SpreadMaxQtyResultV5 {
-  /** Maximum order quantity (available balance for the spread order). */
-  ab: string;
-}
-⋮----
-/** Maximum order quantity (available balance for the spread order). */
-
-================
 File: src/types/response/v5-strategy.ts
 ================
 import {
@@ -5223,6 +4992,68 @@ File: tsconfig.test.json
 }
 
 ================
+File: examples/Websocket/Private/ws-private-v5.ts
+================
+/* eslint-disable @typescript-eslint/no-empty-function */
+import {
+  DefaultLogger,
+  isTopicSubscriptionSuccess,
+  WebsocketClient,
+  WS_KEY_MAP,
+} from '../../../src';
+⋮----
+// or
+// import { DefaultLogger, isTopicSubscriptionSuccess, WS_KEY_MAP, WebsocketClient } from 'bybit-api';
+⋮----
+// Create & inject a custom logger to enable the trace logging level (empty function)
+⋮----
+// trace: (...params) => console.log('trace', ...params),
+⋮----
+/**
+ * Prepare an instance of the WebSocket client. This client handles all aspects of connectivity for you:
+ * - Connections are opened when you subscribe to topics
+ * - If key & secret are provided, authentication is handled automatically
+ * - If you subscribe to topics from different v5 products (e.g. spot and linear perps),
+ *    subscription events are automatically routed to the different ws endpoints on bybit's side
+ * - Heartbeats/ping/pong/reconnects are all handled automatically.
+ *    If a connection drops, the client will clean it up, respawn a fresh connection and resubscribe for you.
+ */
+⋮----
+// testnet: false,
+// demoTrading: false, // set testnet to false, if you plan on using demo trading
+⋮----
+// console.log('raw message received ', JSON.stringify(data, null, 2));
+⋮----
+/**
+ * For private V5 topics, use the subscribeV5() method on the ws client or use the original subscribe() method.
+ *
+ * Note: for private endpoints the "category" field is ignored since there is only one private endpoint
+ * (compared to one public one per category).
+ * The "category" is only needed for public topics since bybit has one endpoint for public events per category.
+ */
+⋮----
+// wsClient.subscribeV5('execution.fast', 'linear');
+// wsClient.subscribeV5('execution.fast.linear', 'linear');
+// wsClient.subscribeV5('execution.fast.spot', 'spot');
+// wsClient.subscribeV5('execution.fast.option', 'option');
+⋮----
+/**
+ * The following has the same effect as above, since there's only one private endpoint for V5 account topics:
+ */
+// wsClient.subscribe('position');
+// wsClient.subscribe('execution');
+// wsClient.subscribe(['order', 'wallet', 'greek']);
+⋮----
+// To unsubscribe from topics (after a 5 second delay, in this example):
+// setTimeout(() => {
+//   console.log('unsubscribing');
+//   wsClient.unsubscribeV5('execution', 'linear');
+// }, 5 * 1000);
+⋮----
+// Topics are tracked per websocket type
+// Get a list of subscribed topics (e.g. for public v3 spot topics) (after a 5 second delay)
+
+================
 File: src/types/request/v5-account.ts
 ================
 import {
@@ -5568,101 +5399,6 @@ export interface GetAllBrokerRateLimitsParamsV5 {
 }
 
 ================
-File: src/types/request/v5-card.ts
-================
-/**
- * Bybit Card — /v5/card/*
- * Authenticated; API key permission per Bybit (often card-related).
- */
-⋮----
-export interface GetCardListParamsV5 {
-  /** Include cancelled and invalid cards. Omitted, false or null uses default filtering. */
-  includeFinalCards?: boolean | null;
-}
-⋮----
-/** Include cancelled and invalid cards. Omitted, false or null uses default filtering. */
-⋮----
-export interface GetCardLimitParamsV5 {
-  /** Card ID belonging to the authenticated user. Must not be blank. */
-  cardId: string;
-}
-⋮----
-/** Card ID belonging to the authenticated user. Must not be blank. */
-⋮----
-export interface QueryCardAssetRecordsParamsV5 {
-  /** 0: Pending, 1: Cleared, 2: Declined */
-  statusCode?: string;
-  /** Default 100, range [1, 500] */
-  limit?: number;
-  /** Default 1, min 1 */
-  page?: number;
-  /** Last 2/4 digits of card number */
-  pan4?: string;
-  createBeginTime?: number;
-  createEndTime?: number;
-  /** Fuzzy search */
-  merchName?: string;
-  /** Authorization / Clearing / Refund (see Bybit) */
-  type?: string;
-  txnId?: string;
-  cardToken?: string;
-  orderNo?: string;
-}
-⋮----
-/** 0: Pending, 1: Cleared, 2: Declined */
-⋮----
-/** Default 100, range [1, 500] */
-⋮----
-/** Default 1, min 1 */
-⋮----
-/** Last 2/4 digits of card number */
-⋮----
-/** Fuzzy search */
-⋮----
-/** Authorization / Clearing / Refund (see Bybit) */
-⋮----
-export interface QueryCardPointRecordsParamsV5 {
-  type?: string;
-  pageSize?: number;
-  pageNo?: number;
-  startTime?: number;
-  endTime?: number;
-  outOrderId?: string;
-  bizId?: string;
-  bizTxnId?: string;
-  /** 1: Earn, 2: Deduct */
-  side?: string;
-}
-⋮----
-/** 1: Earn, 2: Deduct */
-⋮----
-export interface QueryCardMallItemListParamsV5 {
-  pageNo?: number;
-  pageSize?: number;
-  /** 1: Virtual, 2: Physical */
-  itemType?: number;
-  /** 1: POINTS, 2: CURRENCY */
-  itemBizType?: number;
-  /** 1: Priority, 2: Listing time, 3: Price */
-  orderBy?: number;
-  asc?: boolean;
-  /** 0: Default, 1: VIP */
-  source?: number;
-}
-⋮----
-/** 1: Virtual, 2: Physical */
-⋮----
-/** 1: POINTS, 2: CURRENCY */
-⋮----
-/** 1: Priority, 2: Listing time, 3: Price */
-⋮----
-/** 0: Default, 1: VIP */
-⋮----
-export interface QueryCardPointCashbackDetailParamsV5 {
-  bizTxnId: string;
-}
-
-================
 File: src/types/request/v5-earn-liquidity-mining.ts
 ================
 /**
@@ -5678,162 +5414,6 @@ export interface ReinvestLiquidityMiningParamsV5 {
   orderLinkId: string;
   positionId: string;
   leverage?: string;
-}
-
-================
-File: src/types/request/v5-position.ts
-================
-import {
-  CategoryV5,
-  ExecTypeV5,
-  OrderTriggerByV5,
-  OrderTypeV5,
-  PositionIdx,
-  TPSLModeV5,
-} from '../shared-v5';
-⋮----
-export interface GetFuturesLeverageParamsV5 {
-  category: 'linear' | 'inverse';
-  symbol?: string;
-}
-⋮----
-export interface PositionInfoParamsV5 {
-  category: CategoryV5;
-  symbol?: string;
-  baseCoin?: string;
-  settleCoin?: string;
-  limit?: number;
-  cursor?: string;
-}
-⋮----
-export interface SetLeverageParamsV5 {
-  category: 'linear' | 'inverse';
-  symbol: string;
-  buyLeverage: string;
-  sellLeverage: string;
-}
-⋮----
-export interface SwitchIsolatedMarginParamsV5 {
-  category: 'linear' | 'inverse';
-  symbol: string;
-  tradeMode: 0 | 1;
-  buyLeverage: string;
-  sellLeverage: string;
-}
-⋮----
-export interface SetTPSLModeParamsV5 {
-  category: 'linear' | 'inverse';
-  symbol: string;
-  tpSlMode: TPSLModeV5;
-}
-⋮----
-export interface SwitchPositionModeParamsV5 {
-  category: 'linear' | 'inverse';
-  symbol?: string;
-  coin?: string;
-  mode: 0 | 3;
-}
-⋮----
-export interface SetRiskLimitParamsV5 {
-  category: 'linear' | 'inverse';
-  symbol: string;
-  riskId: number;
-  positionIdx?: PositionIdx;
-}
-⋮----
-export interface SetTradingStopParamsV5 {
-  category: CategoryV5;
-  symbol: string;
-  takeProfit?: string;
-  stopLoss?: string;
-  trailingStop?: string;
-  tpTriggerBy?: OrderTriggerByV5;
-  slTriggerBy?: OrderTriggerByV5;
-  activePrice?: string;
-  tpslMode?: TPSLModeV5;
-  tpSize?: string;
-  slSize?: string;
-  tpLimitPrice?: string;
-  slLimitPrice?: string;
-  tpOrderType?: OrderTypeV5;
-  slOrderType?: OrderTypeV5;
-  positionIdx: PositionIdx;
-}
-⋮----
-export interface SetAutoAddMarginParamsV5 {
-  category: 'linear';
-  symbol: string;
-  autoAddMargin: 0 | 1;
-  positionIdx?: PositionIdx;
-}
-⋮----
-export interface AddOrReduceMarginParamsV5 {
-  category: 'linear' | 'inverse';
-  symbol: string;
-  margin: string;
-  positionIDex?: PositionIdx;
-}
-⋮----
-export interface GetExecutionListParamsV5 {
-  category: CategoryV5;
-  symbol?: string;
-  orderId?: string;
-  orderLinkId?: string;
-  baseCoin?: string;
-  settleCoin?: string; // Settle coin, uppercase only. For linear, inverse, option
-  startTime?: number;
-  endTime?: number;
-  execType?: ExecTypeV5;
-  limit?: number;
-  cursor?: string;
-}
-⋮----
-settleCoin?: string; // Settle coin, uppercase only. For linear, inverse, option
-⋮----
-export interface GetClosedPnLParamsV5 {
-  category: CategoryV5;
-  symbol?: string;
-  startTime?: number;
-  endTime?: number;
-  limit?: number;
-  cursor?: string;
-}
-⋮----
-export interface MovePositionParamsV5 {
-  fromUid: string;
-  toUid: string;
-  list: {
-    category: 'linear' | 'spot' | 'option' | 'inverse';
-    symbol: string;
-    price: string;
-    side: 'Buy' | 'Sell';
-    qty: string;
-  }[];
-}
-⋮----
-export interface GetMovePositionHistoryParamsV5 {
-  category?: 'linear' | 'spot' | 'option';
-  symbol?: string;
-  startTime?: number;
-  endTime?: number;
-  status?: 'Processing' | 'Filled' | 'Rejected';
-  blockTradeId?: string;
-  limit?: string;
-  cursor?: string;
-}
-⋮----
-export interface ConfirmNewRiskLimitParamsV5 {
-  category: 'linear' | 'inverse';
-  symbol: string;
-}
-⋮----
-export interface GetClosedOptionsPositionsParamsV5 {
-  category: 'option';
-  symbol?: string;
-  startTime?: number;
-  endTime?: number;
-  limit?: number;
-  cursor?: string;
 }
 
 ================
@@ -6143,83 +5723,6 @@ export interface GetTokenSplashProjectListParamsV5 {
 export interface GetTokenSplashUserActivityParamsV5 {
   projectId?: string;
   activityCoin?: string;
-}
-
-================
-File: src/types/request/v5-spreadtrading.ts
-================
-export interface GetSpreadInstrumentsInfoParamsV5 {
-  symbol?: string;
-  baseCoin?: string;
-  limit?: number;
-  cursor?: string;
-}
-⋮----
-/** GET /v5/spread/max-qty */
-export interface GetSpreadMaxQtyParamsV5 {
-  symbol: string;
-  /** 1: Buy, 2: Sell */
-  side: '1' | '2';
-  orderPrice: string;
-}
-⋮----
-/** 1: Buy, 2: Sell */
-⋮----
-export interface SubmitSpreadOrderParamsV5 {
-  symbol: string;
-  side: 'Buy' | 'Sell';
-  orderType: 'Limit' | 'Market';
-  qty: string;
-  price: string;
-  orderLinkId: string;
-  timeInForce: 'IOC' | 'FOK' | 'GTC' | 'PostOnly';
-}
-⋮----
-export interface AmendSpreadOrderParamsV5 {
-  symbol: string;
-  orderId?: string;
-  orderLinkId?: string;
-  qty?: string;
-  price?: string;
-}
-⋮----
-export interface GetSpreadOpenOrdersParamsV5 {
-  symbol?: string;
-  baseCoin?: string;
-  orderId?: string;
-  orderLinkId?: string;
-  limit?: number;
-  cursor?: string;
-}
-export interface GetSpreadOrderHistoryParamsV5 {
-  symbol?: string;
-  baseCoin?: string;
-  orderId?: string;
-  orderLinkId?: string;
-  /**
-   * Filter by order status. Undocumented in the endpoint parameter table; confirmed by Bybit's API announcement.
-   * @see https://t.me/Bybit_API_Announcements/464
-   */
-  orderStatus?: 'Rejected' | 'Cancelled' | 'Filled';
-  startTime?: number;
-  endTime?: number;
-  limit?: number;
-  cursor?: string;
-}
-⋮----
-/**
-   * Filter by order status. Undocumented in the endpoint parameter table; confirmed by Bybit's API announcement.
-   * @see https://t.me/Bybit_API_Announcements/464
-   */
-⋮----
-export interface GetSpreadTradeHistoryParamsV5 {
-  symbol?: string;
-  orderId?: string;
-  orderLinkId?: string;
-  startTime?: number;
-  endTime?: number;
-  limit?: number;
-  cursor?: string;
 }
 
 ================
@@ -7970,6 +7473,203 @@ export interface RWANavChartResultV5 {
 }
 
 ================
+File: src/types/response/v5-spreadtrading.ts
+================
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
+export interface SpreadInstrumentInfoV5 {
+  symbol: string;
+  contractType: 'FundingRateArb' | 'CarryTrade' | 'FutureSpread' | 'PerpBasis';
+  status: 'Trading' | 'Settling';
+  baseCoin: string;
+  quoteCoin: string;
+  settleCoin: string;
+  tickSize: string;
+  minPrice: string;
+  maxPrice: string;
+  lotSize: string;
+  minSize: string;
+  maxSize: string;
+  launchTime: string;
+  deliveryTime: string;
+  legs: {
+    symbol: string;
+    contractType: 'LinearPerpetual' | 'LinearFutures' | 'Spot';
+  }[];
+}
+⋮----
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
+export interface SpreadOrderbookResponseV5 {
+  s: string; // Symbol
+  b: [string, string][]; // Bids array [price, size]
+  a: [string, string][]; // Asks array [price, size]
+  u: number; // Update ID
+  ts: number; // Timestamp
+  seq: number; // Sequence
+  cts: number; // Cross timestamp
+}
+⋮----
+s: string; // Symbol
+b: [string, string][]; // Bids array [price, size]
+a: [string, string][]; // Asks array [price, size]
+u: number; // Update ID
+ts: number; // Timestamp
+seq: number; // Sequence
+cts: number; // Cross timestamp
+⋮----
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
+export interface SpreadTickerV5 {
+  symbol: string; // Spread combination symbol name
+  bidPrice: string; // Bid 1 price
+  bidSize: string; // Bid 1 size
+  askPrice: string; // Ask 1 price
+  askSize: string; // Ask 1 size
+  lastPrice: string; // Last trade price
+  highPrice24h: string; // The highest price in the last 24 hours
+  lowPrice24h: string; // The lowest price in the last 24 hours
+  prevPrice24h: string; // Price 24 hours ago
+  volume24h: string; // Volume for 24h
+}
+⋮----
+symbol: string; // Spread combination symbol name
+bidPrice: string; // Bid 1 price
+bidSize: string; // Bid 1 size
+askPrice: string; // Ask 1 price
+askSize: string; // Ask 1 size
+lastPrice: string; // Last trade price
+highPrice24h: string; // The highest price in the last 24 hours
+lowPrice24h: string; // The lowest price in the last 24 hours
+prevPrice24h: string; // Price 24 hours ago
+volume24h: string; // Volume for 24h
+⋮----
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
+export interface SpreadRecentTradeV5 {
+  execId: string; // Execution ID
+  symbol: string; // Spread combination symbol name
+  price: string; // Trade price
+  size: string; // Trade size
+  side: 'Buy' | 'Sell'; // Side of taker
+  time: string; // Trade time (ms)
+  seq?: string;
+}
+⋮----
+execId: string; // Execution ID
+symbol: string; // Spread combination symbol name
+price: string; // Trade price
+size: string; // Trade size
+side: 'Buy' | 'Sell'; // Side of taker
+time: string; // Trade time (ms)
+⋮----
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
+export interface SpreadOpenOrderV5 {
+  symbol: string;
+  baseCoin: string;
+  orderType: 'Market' | 'Limit';
+  orderLinkId: string;
+  side: 'Buy' | 'Sell';
+  timeInForce: 'GTC' | 'FOK' | 'IOC' | 'PostOnly';
+  orderId: string;
+  leavesQty: string;
+  orderStatus: 'New' | 'PartiallyFilled';
+  cumExecQty: string;
+  price: string;
+  qty: string;
+  createdTime: string;
+  updatedTime: string;
+}
+⋮----
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
+export interface SpreadOrderHistoryV5 {
+  symbol: string;
+  orderType: 'Market' | 'Limit';
+  orderLinkId: string;
+  orderId: string;
+  contractType: 'FundingRateArb' | 'CarryTrade' | 'FutureSpread' | 'PerpBasis';
+  orderStatus: 'Rejected' | 'Cancelled' | 'Filled';
+  price: string;
+  orderQty: string;
+  timeInForce: 'GTC' | 'FOK' | 'IOC' | 'PostOnly';
+  baseCoin: string;
+  createdAt: string;
+  updatedAt: string;
+  side: 'Buy' | 'Sell';
+  leavesQty: string;
+  settleCoin: string;
+  cumExecQty: string;
+  qty: string;
+  leg1Symbol: string;
+  leg1ProdType: 'Futures' | 'Spot';
+  leg1OrderId: string;
+  leg1Side: string;
+  leg2ProdType: 'Futures' | 'Spot';
+  leg2OrderId: string;
+  leg2Symbol: string;
+  leg2Side: string;
+  cxlRejReason: string;
+  cumFeeDetail?: Record<string, string>; // Cumulative trading fee details instead of cumExecFee
+}
+⋮----
+cumFeeDetail?: Record<string, string>; // Cumulative trading fee details instead of cumExecFee
+⋮----
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
+export interface SpreadTradeLegV5 {
+  symbol: string;
+  side: 'Buy' | 'Sell';
+  execPrice: string;
+  execTime: string;
+  execValue: string;
+  execType: string;
+  category: 'linear' | 'spot';
+  execQty: string;
+  execFee: string;
+  feeCurrency: string; // Trading fee currency
+  execId: string;
+}
+⋮----
+feeCurrency: string; // Trading fee currency
+⋮----
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
+export interface SpreadTradeV5 {
+  symbol: string;
+  orderLinkId: string;
+  side: 'Buy' | 'Sell';
+  orderId: string;
+  execPrice: string;
+  execTime: string;
+  execType: 'Trade';
+  execQty: string;
+  execId: string;
+  legs: SpreadTradeLegV5[];
+  extraFees: string;
+}
+⋮----
+/**
+ * GET /v5/spread/max-qty
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
+export interface SpreadMaxQtyResultV5 {
+  /** Maximum order quantity (available balance for the spread order). */
+  ab: string;
+}
+⋮----
+/** Maximum order quantity (available balance for the spread order). */
+
+================
 File: src/types/response/v5-tax.ts
 ================
 export interface TaxBatchExportResultV5 {
@@ -8706,6 +8406,101 @@ export interface GetTotalMembersAssetsParamsV5 {
 /** If omitted, defaults to BTC. Total is quoted in this coin. */
 
 ================
+File: src/types/request/v5-card.ts
+================
+/**
+ * Bybit Card — /v5/card/*
+ * Authenticated; API key permission per Bybit (often card-related).
+ */
+⋮----
+export interface GetCardListParamsV5 {
+  /** Include cancelled and invalid cards. Omitted, false or null uses default filtering. */
+  includeFinalCards?: boolean | null;
+}
+⋮----
+/** Include cancelled and invalid cards. Omitted, false or null uses default filtering. */
+⋮----
+export interface GetCardLimitParamsV5 {
+  /** Card ID belonging to the authenticated user. Must not be blank. */
+  cardId: string;
+}
+⋮----
+/** Card ID belonging to the authenticated user. Must not be blank. */
+⋮----
+export interface QueryCardAssetRecordsParamsV5 {
+  /** 0: Pending, 1: Cleared, 2: Declined */
+  statusCode?: string;
+  /** Default 100, range [1, 500] */
+  limit?: number;
+  /** Default 1, min 1 */
+  page?: number;
+  /** Last 2/4 digits of card number */
+  pan4?: string;
+  createBeginTime?: number;
+  createEndTime?: number;
+  /** Fuzzy search */
+  merchName?: string;
+  /** Authorization / Clearing / Refund (see Bybit) */
+  type?: string;
+  txnId?: string;
+  cardToken?: string;
+  orderNo?: string;
+}
+⋮----
+/** 0: Pending, 1: Cleared, 2: Declined */
+⋮----
+/** Default 100, range [1, 500] */
+⋮----
+/** Default 1, min 1 */
+⋮----
+/** Last 2/4 digits of card number */
+⋮----
+/** Fuzzy search */
+⋮----
+/** Authorization / Clearing / Refund (see Bybit) */
+⋮----
+export interface QueryCardPointRecordsParamsV5 {
+  type?: string;
+  pageSize?: number;
+  pageNo?: number;
+  startTime?: number;
+  endTime?: number;
+  outOrderId?: string;
+  bizId?: string;
+  bizTxnId?: string;
+  /** 1: Earn, 2: Deduct */
+  side?: string;
+}
+⋮----
+/** 1: Earn, 2: Deduct */
+⋮----
+export interface QueryCardMallItemListParamsV5 {
+  pageNo?: number;
+  pageSize?: number;
+  /** 1: Virtual, 2: Physical */
+  itemType?: number;
+  /** 1: POINTS, 2: CURRENCY */
+  itemBizType?: number;
+  /** 1: Priority, 2: Listing time, 3: Price */
+  orderBy?: number;
+  asc?: boolean;
+  /** 0: Default, 1: VIP */
+  source?: number;
+}
+⋮----
+/** 1: Virtual, 2: Physical */
+⋮----
+/** 1: POINTS, 2: CURRENCY */
+⋮----
+/** 1: Priority, 2: Listing time, 3: Price */
+⋮----
+/** 0: Default, 1: VIP */
+⋮----
+export interface QueryCardPointCashbackDetailParamsV5 {
+  bizTxnId: string;
+}
+
+================
 File: src/types/request/v5-crypto-loan.ts
 ================
 export interface BorrowCryptoLoanParamsV5 {
@@ -9390,6 +9185,270 @@ export interface GetP2PChatMessagesParamsV5 {
 /** Page size, up to 30. */
 ⋮----
 /** AES encrypted session ID. */
+
+================
+File: src/types/request/v5-position.ts
+================
+import {
+  CategoryV5,
+  ExecTypeV5,
+  OrderTriggerByV5,
+  OrderTypeV5,
+  PositionIdx,
+  TPSLModeV5,
+} from '../shared-v5';
+⋮----
+export interface GetFuturesLeverageParamsV5 {
+  category: 'linear' | 'inverse';
+  symbol?: string;
+}
+⋮----
+export interface PositionInfoParamsV5 {
+  category: CategoryV5;
+  symbol?: string;
+  baseCoin?: string;
+  settleCoin?: string;
+  limit?: number;
+  cursor?: string;
+}
+⋮----
+export interface SetLeverageParamsV5 {
+  category: 'linear' | 'inverse';
+  symbol: string;
+  buyLeverage: string;
+  sellLeverage: string;
+}
+⋮----
+export interface SwitchIsolatedMarginParamsV5 {
+  category: 'linear' | 'inverse';
+  symbol: string;
+  tradeMode: 0 | 1;
+  buyLeverage: string;
+  sellLeverage: string;
+}
+⋮----
+export interface SetTPSLModeParamsV5 {
+  category: 'linear' | 'inverse';
+  symbol: string;
+  tpSlMode: TPSLModeV5;
+}
+⋮----
+export interface SwitchPositionModeParamsV5 {
+  category: 'linear' | 'inverse';
+  symbol?: string;
+  coin?: string;
+  mode: 0 | 3;
+}
+⋮----
+export interface SetRiskLimitParamsV5 {
+  category: 'linear' | 'inverse';
+  symbol: string;
+  riskId: number;
+  positionIdx?: PositionIdx;
+}
+⋮----
+export interface SetTradingStopParamsV5 {
+  category: CategoryV5;
+  symbol: string;
+  takeProfit?: string;
+  stopLoss?: string;
+  trailingStop?: string;
+  tpTriggerBy?: OrderTriggerByV5;
+  slTriggerBy?: OrderTriggerByV5;
+  activePrice?: string;
+  tpslMode?: TPSLModeV5;
+  tpSize?: string;
+  slSize?: string;
+  tpLimitPrice?: string;
+  slLimitPrice?: string;
+  tpOrderType?: OrderTypeV5;
+  slOrderType?: OrderTypeV5;
+  positionIdx: PositionIdx;
+}
+⋮----
+export interface SetAutoAddMarginParamsV5 {
+  category: 'linear';
+  symbol: string;
+  autoAddMargin: 0 | 1;
+  positionIdx?: PositionIdx;
+}
+⋮----
+export interface AddOrReduceMarginParamsV5 {
+  category: 'linear' | 'inverse';
+  symbol: string;
+  margin: string;
+  positionIDex?: PositionIdx;
+}
+⋮----
+export interface GetExecutionListParamsV5 {
+  category: CategoryV5;
+  symbol?: string;
+  orderId?: string;
+  orderLinkId?: string;
+  baseCoin?: string;
+  settleCoin?: string; // Settle coin, uppercase only. For linear, inverse, option
+  startTime?: number;
+  endTime?: number;
+  execType?: ExecTypeV5;
+  limit?: number;
+  cursor?: string;
+}
+⋮----
+settleCoin?: string; // Settle coin, uppercase only. For linear, inverse, option
+⋮----
+export interface GetClosedPnLParamsV5 {
+  category: CategoryV5;
+  symbol?: string;
+  startTime?: number;
+  endTime?: number;
+  limit?: number;
+  cursor?: string;
+}
+⋮----
+export interface MovePositionParamsV5 {
+  fromUid: string;
+  toUid: string;
+  list: {
+    category: 'linear' | 'spot' | 'option' | 'inverse';
+    symbol: string;
+    price: string;
+    side: 'Buy' | 'Sell';
+    qty: string;
+    /**
+     * Applies only to fromUid, for futures and options.
+     * Cancel all active orders for the symbol before moving with reduceOnly=true.
+     */
+    reduceOnly?: boolean;
+  }[];
+}
+⋮----
+/**
+     * Applies only to fromUid, for futures and options.
+     * Cancel all active orders for the symbol before moving with reduceOnly=true.
+     */
+⋮----
+export interface GetMovePositionHistoryParamsV5 {
+  category?: 'linear' | 'spot' | 'option';
+  symbol?: string;
+  startTime?: number;
+  endTime?: number;
+  status?: 'Processing' | 'Filled' | 'Rejected';
+  blockTradeId?: string;
+  limit?: string;
+  cursor?: string;
+}
+⋮----
+export interface ConfirmNewRiskLimitParamsV5 {
+  category: 'linear' | 'inverse';
+  symbol: string;
+}
+⋮----
+export interface GetClosedOptionsPositionsParamsV5 {
+  category: 'option';
+  symbol?: string;
+  startTime?: number;
+  endTime?: number;
+  limit?: number;
+  cursor?: string;
+}
+
+================
+File: src/types/request/v5-spreadtrading.ts
+================
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
+export interface GetSpreadInstrumentsInfoParamsV5 {
+  symbol?: string;
+  baseCoin?: string;
+  limit?: number;
+  cursor?: string;
+}
+⋮----
+/**
+ * GET /v5/spread/max-qty
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
+export interface GetSpreadMaxQtyParamsV5 {
+  symbol: string;
+  /** 1: Buy, 2: Sell */
+  side: '1' | '2';
+  orderPrice: string;
+}
+⋮----
+/** 1: Buy, 2: Sell */
+⋮----
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
+export interface SubmitSpreadOrderParamsV5 {
+  symbol: string;
+  side: 'Buy' | 'Sell';
+  orderType: 'Limit' | 'Market';
+  qty: string;
+  price: string;
+  orderLinkId: string;
+  timeInForce: 'IOC' | 'FOK' | 'GTC' | 'PostOnly';
+}
+⋮----
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
+export interface AmendSpreadOrderParamsV5 {
+  symbol: string;
+  orderId?: string;
+  orderLinkId?: string;
+  qty?: string;
+  price?: string;
+}
+⋮----
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
+export interface GetSpreadOpenOrdersParamsV5 {
+  symbol?: string;
+  baseCoin?: string;
+  orderId?: string;
+  orderLinkId?: string;
+  limit?: number;
+  cursor?: string;
+}
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
+export interface GetSpreadOrderHistoryParamsV5 {
+  symbol?: string;
+  baseCoin?: string;
+  orderId?: string;
+  orderLinkId?: string;
+  /**
+   * Filter by order status. Undocumented in the endpoint parameter table; confirmed by Bybit's API announcement.
+   * @see https://t.me/Bybit_API_Announcements/464
+   */
+  orderStatus?: 'Rejected' | 'Cancelled' | 'Filled';
+  startTime?: number;
+  endTime?: number;
+  limit?: number;
+  cursor?: string;
+}
+⋮----
+/**
+   * Filter by order status. Undocumented in the endpoint parameter table; confirmed by Bybit's API announcement.
+   * @see https://t.me/Bybit_API_Announcements/464
+   */
+⋮----
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
+export interface GetSpreadTradeHistoryParamsV5 {
+  symbol?: string;
+  orderId?: string;
+  orderLinkId?: string;
+  startTime?: number;
+  endTime?: number;
+  limit?: number;
+  cursor?: string;
+}
 
 ================
 File: src/types/request/v5-trade.ts
@@ -10465,212 +10524,6 @@ export interface P2PUserPaymentV5 {
   realNameVerified: boolean;
   channel: string;
   currencyBalance: string[];
-}
-
-================
-File: src/types/response/v5-position.ts
-================
-import {
-  CategoryV5,
-  ExecTypeV5,
-  OrderSideV5,
-  OrderTypeV5,
-  PositionIdx,
-  PositionSideV5,
-  PositionStatusV5,
-  StopOrderTypeV5,
-  TPSLModeV5,
-  TradeModeV5,
-} from '../shared-v5';
-⋮----
-export interface FuturesLeverageItemV5 {
-  symbol: string;
-  leverage: string;
-  side: OrderSideV5 | '';
-  positionIdx: PositionIdx;
-}
-⋮----
-export interface FuturesLeverageResultV5 {
-  category: 'linear' | 'inverse';
-  list: FuturesLeverageItemV5[];
-}
-⋮----
-export interface PositionV5 {
-  positionIdx: PositionIdx;
-  riskId: number;
-  riskLimitValue: string;
-  symbol: string;
-  side: PositionSideV5;
-  size: string;
-  avgPrice: string;
-  positionValue: string;
-  tradeMode: TradeModeV5;
-  autoAddMargin?: number;
-  positionStatus: PositionStatusV5;
-  leverage?: string;
-  breakEvenPrice?: string; // Break even price, only for linear & inverse
-  markPrice: string;
-  liqPrice: string | '';
-  bustPrice?: string;
-  positionIM?: string;
-  positionMM?: string;
-  positionBalance?: string;
-  tpslMode?: TPSLModeV5;
-  takeProfit?: string;
-  stopLoss?: string;
-  trailingStop?: string;
-  sessionAvgPrice: string | '';
-  delta?: string;
-  gamma?: string;
-  vega?: string;
-  theta?: string;
-  unrealisedPnl: string;
-  curRealisedPnl: string;
-  cumRealisedPnl: string;
-  adlRankIndicator: number;
-  isReduceOnly: boolean;
-  mmrSysUpdatedTime: string | '';
-  leverageSysUpdatedTime: string | '';
-  createdTime: string;
-  updatedTime: string;
-  /** Position open timestamp (ms). Default `0` when not set. */
-  openTime: number;
-  positionIMByMp: string;
-  positionMMByMp: string;
-  seq: number;
-  netDeltaRatio?: string;
-}
-⋮----
-breakEvenPrice?: string; // Break even price, only for linear & inverse
-⋮----
-/** Position open timestamp (ms). Default `0` when not set. */
-⋮----
-export interface SetRiskLimitResultV5 {
-  category: CategoryV5;
-  riskId: number;
-  riskLimitValue: string;
-}
-⋮----
-export interface AddOrReduceMarginResultV5 {
-  category: CategoryV5;
-  symbol: string;
-  positionIdx: PositionIdx;
-  riskId: number;
-  riskLimitValue: string;
-  size: string;
-  avgPrice: string;
-  liqPrice: string;
-  bustPrice: string;
-  markPrice: string;
-  positionValue: string;
-  leverage: string;
-  autoAddMargin: 0 | 1;
-  positionStatus: PositionStatusV5;
-  positionIM: string;
-  positionMM: string;
-  takeProfit: string;
-  stopLoss: string;
-  trailingStop: string;
-  unrealisedPnl: string;
-  cumRealisedPnl: string;
-  createdTime: string;
-  updatedTime: string;
-}
-⋮----
-export interface ExecutionV5 {
-  symbol: string;
-  orderId: string;
-  orderLinkId: string;
-  side: OrderSideV5;
-  orderPrice: string;
-  orderQty: string;
-  leavesQty: string;
-  orderType: OrderTypeV5;
-  stopOrderType?: StopOrderTypeV5;
-  execFee: string;
-  execFeeV2: string;
-  feeCurrency: string; // Trading fee currency
-  execId: string;
-  execPrice: string;
-  execQty: string;
-  execType: ExecTypeV5;
-  execValue: string;
-  execTime: string;
-  isMaker: boolean;
-  feeRate: string;
-  tradeIv?: string;
-  markIv?: string;
-  markPrice: string;
-  indexPrice: string;
-  underlyingPrice?: string;
-  blockTradeId?: string;
-  closedSize?: string;
-  seq: number;
-  extraFees: string;
-}
-⋮----
-feeCurrency: string; // Trading fee currency
-⋮----
-export interface ClosedPnLV5 {
-  symbol: string;
-  orderId: string;
-  side: string;
-  qty: string;
-  orderPrice: string;
-  orderType: OrderTypeV5;
-  execType: ExecTypeV5;
-  closedSize: string;
-  openFee: string;
-  closeFee: string;
-  cumEntryValue: string;
-  avgEntryPrice: string;
-  cumExitValue: string;
-  avgExitPrice: string;
-  closedPnl: string;
-  fillCount: string;
-  leverage: string;
-  createdTime: string;
-  updatedTime: string;
-}
-⋮----
-export interface MovePositionResultV5 {
-  blockTradeId: string;
-  status: 'Processing' | 'Rejected';
-  rejectParty: '' | 'Taker' | 'Maker' | 'bybit';
-}
-⋮----
-export interface MovePositionHistoryV5 {
-  blockTradeId: string;
-  category: 'linear' | 'spot' | 'option';
-  orderId: string;
-  userId: number;
-  symbol: string;
-  side: 'Buy' | 'Sell';
-  price: string;
-  qty: string;
-  execFee: string;
-  status: 'Processing' | 'Filled' | 'Rejected';
-  execId: string;
-  resultCode: number;
-  resultMessage: string;
-  createdAt: number;
-  updatedAt: number;
-  rejectParty: '' | 'Taker' | 'Maker' | 'bybit';
-}
-⋮----
-export interface ClosedOptionsPositionV5 {
-  symbol: string;
-  side: 'Buy' | 'Sell';
-  totalOpenFee: string;
-  deliveryFee: string;
-  totalCloseFee: string;
-  qty: string;
-  closeTime: number;
-  avgExitPrice: string;
-  deliveryPrice: string;
-  openTime: number;
-  avgEntryPrice: string;
-  totalPnl: string;
 }
 
 ================
@@ -12150,326 +12003,75 @@ export interface HoldToEarnAirdropYieldHistoryResultV5 {
 }
 
 ================
-File: src/types/websockets/ws-events.ts
+File: src/types/response/v5-position.ts
 ================
-import WebSocket from 'isomorphic-ws';
-⋮----
-import {
-  RFQItemV5,
-  RFQPublicTradeV5,
-  RFQQuoteItemV5,
-  RFQTradeV5,
-} from '../response/v5-rfq';
 import {
   CategoryV5,
   ExecTypeV5,
-  OCOTriggerTypeV5,
-  OrderCancelTypeV5,
-  OrderCreateTypeV5,
-  OrderRejectReasonV5,
   OrderSideV5,
-  OrderSMPTypeV5,
-  OrderStatusV5,
-  OrderTimeInForceV5,
-  OrderTriggerByV5,
   OrderTypeV5,
   PositionIdx,
   PositionSideV5,
   PositionStatusV5,
   StopOrderTypeV5,
-  SystemStatusItemV5,
   TPSLModeV5,
   TradeModeV5,
 } from '../shared-v5';
-import { WsKey } from './ws-general';
 ⋮----
-export interface MessageEventLike {
-  target: WebSocket;
-  type: 'message';
-  data: string;
-}
-⋮----
-export function isMessageEvent(msg: unknown): msg is MessageEventLike
-⋮----
-export interface WSPublicTopicEventV5<TTopic extends string, TType, TData> {
-  id?: string;
-  topic: TTopic;
-  type: TType;
-  /** Cross sequence */
-  cs?: number;
-  /** Event timestamp */
-  ts: number;
-  data: TData;
-  /**
-   * matching engine timestamp (correlated with T from public trade channel)
-   */
-  cts: number;
-  /**
-   * Internal reference, can be used to determine if this is spot/linear/inverse/etc
-   */
-  wsKey: WsKey;
-}
-⋮----
-/** Cross sequence */
-⋮----
-/** Event timestamp */
-⋮----
-/**
-   * matching engine timestamp (correlated with T from public trade channel)
-   */
-⋮----
-/**
-   * Internal reference, can be used to determine if this is spot/linear/inverse/etc
-   */
-⋮----
-export interface WSPrivateTopicEventV5<TTopic extends string, TData> {
-  id?: string;
-  topic: TTopic;
-  creationTime: number;
-  data: TData;
-  wsKey: WsKey;
-}
-⋮----
-export interface WSOrderbookV5 {
-  /** Symbol */
-  s: string;
-  /** [price, qty][] */
-  b: [string, string][];
-  /** [price, qty][] */
-  a: [string, string][];
-  /** Update ID */
-  u: number;
-  /** Cross sequence */
-  seq: number;
-}
-⋮----
-/** Symbol */
-⋮----
-/** [price, qty][] */
-⋮----
-/** [price, qty][] */
-⋮----
-/** Update ID */
-⋮----
-/** Cross sequence */
-⋮----
-export type WSOrderbookEventV5 = WSPublicTopicEventV5<
-  string,
-  'delta' | 'snapshot',
-  WSOrderbookV5
->;
-⋮----
-export interface WSTradeV5 {
-  T: number;
-  s: string;
-  S: OrderSideV5;
-  v: string;
-  p: string;
-  L?: string;
-  i: string;
-  BT: boolean;
-  RPI?: boolean;
-  mP?: string;
-  iP?: string;
-  mIv?: string;
-  iv?: string;
-}
-⋮----
-export type WSTradeEventV5 = WSPublicTopicEventV5<
-  string,
-  'snapshot',
-  WSTradeV5[]
->;
-⋮----
-export interface WSEventOrderbookV5 {
-  s: string;
-  r: [string, string][];
-  u: number;
-  seq: number;
-}
-⋮----
-export type WSEventOrderbookEventV5 = WSPublicTopicEventV5<
-  string,
-  'delta' | 'snapshot',
-  WSEventOrderbookV5
->;
-⋮----
-export interface WSEventPublicTradeV5 {
-  T: number;
-  s: string;
-  r: string;
-  a: string;
-  i: string;
-  seq: number;
-}
-⋮----
-export type WSEventPublicTradeEventV5 = WSPublicTopicEventV5<
-  string,
-  'snapshot',
-  WSEventPublicTradeV5[]
->;
-⋮----
-/**
- *  WSTickerV5 is the data structure for the "linear" ticker channel
- *  */
-export interface WSTickerV5 {
+export interface FuturesLeverageItemV5 {
   symbol: string;
-  tickDirection: string;
-  price24hPcnt: string;
-  lastPrice: string;
-  prevPrice24h: string;
-  highPrice24h: string;
-  lowPrice24h: string;
-  prevPrice1h: string;
-  markPrice: string;
-  indexPrice: string;
-  openInterest: string;
-  openInterestValue: string;
-  singleOpenInterest?: string;
-  singleOpenInterestValue?: string;
-  turnover24h: string;
-  volume24h: string;
-  nextFundingTime: string;
-  fundingRate: string;
-  bid1Price: string;
-  bid1Size: string;
-  ask1Price: string;
-  ask1Size: string;
-  deliveryTime?: string;
-  basisRate?: string;
-  deliveryFeeRate?: string;
-  predictedDeliveryPrice?: string;
-  preOpenPrice?: string;
-  preQty?: string;
-  curPreListingPhase?: string;
-  fundingIntervalHour?: string;
-  fundingCap?: string;
-  basisRateYear?: string;
+  leverage: string;
+  side: OrderSideV5 | '';
+  positionIdx: PositionIdx;
 }
 ⋮----
-export interface WSTickerOptionV5 {
-  symbol: string;
-  bidPrice: string;
-  bidSize: string;
-  bidIv: string;
-  askPrice: string;
-  askSize: string;
-  askIv: string;
-  lastPrice: string;
-  highPrice24h: string;
-  lowPrice24h: string;
-  markPrice: string;
-  indexPrice: string;
-  markPriceIv: string;
-  underlyingPrice: string;
-  openInterest: string;
-  turnover24h: string;
-  volume24h: string;
-  totalVolume: string;
-  totalTurnover: string;
-  delta: string;
-  gamma: string;
-  vega: string;
-  theta: string;
-  predictedDeliveryPrice: string;
-  change24h: string;
+export interface FuturesLeverageResultV5 {
+  category: 'linear' | 'inverse';
+  list: FuturesLeverageItemV5[];
 }
 ⋮----
-export interface WSTickerSpotV5 {
-  symbol: string;
-  lastPrice: string;
-  highPrice24h: string;
-  lowPrice24h: string;
-  prevPrice24h: string;
-  volume24h: string;
-  turnover24h: string;
-  price24hPcnt: string;
-  usdIndexPrice: string;
-}
-⋮----
-export type WSTickerEventV5 = WSPublicTopicEventV5<
-  string,
-  'snapshot' | 'delta',
-  WSTickerV5 | WSTickerOptionV5 | WSTickerSpotV5
->;
-⋮----
-export interface WSKlineV5 {
-  start: number;
-  end: number;
-  interval: string;
-  open: string;
-  close: string;
-  high: string;
-  low: string;
-  volume: string;
-  turnover: string;
-  confirm: boolean;
-  timestamp: number;
-}
-⋮----
-export type WSKlineEventV5 = WSPublicTopicEventV5<
-  string,
-  'snapshot',
-  WSKlineV5[]
->;
-⋮----
-export interface WSLiquidationV5 {
-  T: number;
-  s: string;
-  S: OrderSideV5;
-  v: string;
-  p: string;
-}
-⋮----
-export type WSLiquidationEventV5 = WSPublicTopicEventV5<
-  string,
-  'snapshot',
-  WSLiquidationV5[]
->;
-⋮----
-export interface WSPositionV5 {
-  category: string;
+export interface PositionV5 {
+  positionIdx: PositionIdx;
+  riskId: number;
+  riskLimitValue: string;
   symbol: string;
   side: PositionSideV5;
   size: string;
-  positionIdx: PositionIdx;
-  tradeMode: TradeModeV5;
+  avgPrice: string;
   positionValue: string;
-  riskId: number;
-  riskLimitValue: string;
-  entryPrice: string;
-  markPrice: string;
-  leverage: string;
+  tradeMode: TradeModeV5;
+  autoAddMargin?: number;
+  positionStatus: PositionStatusV5;
+  leverage?: string;
   breakEvenPrice?: string; // Break even price, only for linear & inverse
-  positionBalance: string;
-  autoAddMargin: number;
-  positionMM: string;
-  positionIM: string;
-  positionIMByMp: string;
-  positionMMByMp: string;
-  liqPrice: string;
-  bustPrice: string;
-  tpslMode: string;
-  takeProfit: string;
-  stopLoss: string;
-  trailingStop: string;
+  markPrice: string;
+  liqPrice: string | '';
+  bustPrice?: string;
+  positionIM?: string;
+  positionMM?: string;
+  positionBalance?: string;
+  tpslMode?: TPSLModeV5;
+  takeProfit?: string;
+  stopLoss?: string;
+  trailingStop?: string;
+  sessionAvgPrice: string | '';
+  delta?: string;
+  gamma?: string;
+  vega?: string;
+  theta?: string;
   unrealisedPnl: string;
   curRealisedPnl: string;
-  sessionAvgPrice: string;
-  delta: string;
-  gamma: string;
-  vega: string;
-  theta: string;
   cumRealisedPnl: string;
-  positionStatus: PositionStatusV5;
   adlRankIndicator: number;
   isReduceOnly: boolean;
-  mmrSysUpdatedTime: string;
-  leverageSysUpdatedTime: string;
+  mmrSysUpdatedTime: string | '';
+  leverageSysUpdatedTime: string | '';
   createdTime: string;
   updatedTime: string;
   /** Position open timestamp (ms). Default `0` when not set. */
   openTime: number;
+  positionIMByMp: string;
+  positionMMByMp: string;
   seq: number;
   netDeltaRatio?: string;
 }
@@ -12478,862 +12080,134 @@ breakEvenPrice?: string; // Break even price, only for linear & inverse
 ⋮----
 /** Position open timestamp (ms). Default `0` when not set. */
 ⋮----
-export type WSPositionEventV5 = WSPrivateTopicEventV5<
-  'position',
-  WSPositionV5[]
->;
-⋮----
-export interface WSEventPositionV5 {
-  symbol: string;
-  baseCoin: string;
-  settleCoin: string;
-  side: string;
-  ecContractType: string;
-  ecDirection: string;
-  avgPayoutRatio: string;
-  positionValue: string;
-  ecSettleTime: string;
-  cumClosedPnl: string;
-  createdTime: string;
-  updatedTime: string;
-  seq: number;
+export interface SetRiskLimitResultV5 {
+  category: CategoryV5;
+  riskId: number;
+  riskLimitValue: string;
 }
 ⋮----
-export type WSEventPositionEventV5 = WSPrivateTopicEventV5<
-  'position.event',
-  WSEventPositionV5[]
->;
-⋮----
-export interface WSAccountOrderV5 {
+export interface AddOrReduceMarginResultV5 {
   category: CategoryV5;
-  orderId: string;
-  orderLinkId: string;
-  parentOrderLinkId?: string; // Linked parent order for attached TP/SL orders (futures & options)
-  isLeverage: string;
-  blockTradeId: string;
   symbol: string;
-  price: string;
-  qty: string;
-  side: OrderSideV5;
   positionIdx: PositionIdx;
-  orderStatus: OrderStatusV5;
-  createType: OrderCreateTypeV5;
-  cancelType: OrderCancelTypeV5;
-  rejectReason?: OrderRejectReasonV5;
-  avgPrice?: string;
-  leavesQty?: string;
-  leavesValue?: string;
-  cumExecQty: string;
-  cumExecValue: string;
-  cumExecFee: string;
-  closedPnl: string;
-  feeCurrency: string;
-  timeInForce: OrderTimeInForceV5;
-  orderType: OrderTypeV5;
-  stopOrderType: StopOrderTypeV5;
-  ocoTriggerType?: OCOTriggerTypeV5;
-  orderIv: string;
-  marketUnit?: 'baseCoin' | 'quoteCoin';
-  triggerPrice: string;
+  riskId: number;
+  riskLimitValue: string;
+  size: string;
+  avgPrice: string;
+  liqPrice: string;
+  bustPrice: string;
+  markPrice: string;
+  positionValue: string;
+  leverage: string;
+  autoAddMargin: 0 | 1;
+  positionStatus: PositionStatusV5;
+  positionIM: string;
+  positionMM: string;
   takeProfit: string;
   stopLoss: string;
-  tpslMode?: TPSLModeV5;
-  tpLimitPrice?: string;
-  slLimitPrice?: string;
-  tpTriggerBy: string;
-  slTriggerBy: string;
-  triggerDirection: number;
-  triggerBy: OrderTriggerByV5;
-  lastPriceOnCreated: string;
-  reduceOnly: boolean;
-  closeOnTrigger: boolean;
-  placeType: string;
-  smpType: OrderSMPTypeV5;
-  smpGroup: string;
-  smpOrderId: string;
-  createdTime: string;
-  updatedTime: string;
-  cumFeeDetail?: Record<string, string>; // Cumulative trading fee details instead of cumExecFee and feeCurrency
-  rpiTakerAccess?: boolean;
-  rpiMatchedQty?: string;
-}
-⋮----
-parentOrderLinkId?: string; // Linked parent order for attached TP/SL orders (futures & options)
-⋮----
-cumFeeDetail?: Record<string, string>; // Cumulative trading fee details instead of cumExecFee and feeCurrency
-⋮----
-export type WSAccountOrderEventV5 = WSPrivateTopicEventV5<
-  'order',
-  WSAccountOrderV5[]
->;
-⋮----
-export interface WSEventOrderV5 {
-  category: 'event' | string;
-  orderId: string;
-  orderLinkId: string;
-  symbol: string;
-  symbolId: number;
-  side: string;
-  baseCoin: string;
-  quoteCoin: string;
-  settleCoin: string;
-  orderStatus: string;
-  ecContractType: string;
-  ecDirection: string;
-  ecDurationWindow: number;
-  ecTargetPrice: string;
-  ecLowerBound: string;
-  ecUpperBound: string;
-  ecOrderValue: string;
-  ecIndexPrice: string;
-  ecSettleTime: string;
-  payoutRatio: string;
-  orderAvgPayoutRatio: string;
-  cumExecValue: string;
-  cumExecFee: string;
-  leavesValue: string;
-  cumPayout: string;
-  createType: number;
-  cancelType: string;
-  rejectReason: string;
-  extraFees: unknown[];
-  transTime: string;
-  createdTime: string;
-  updatedTime: string;
-}
-⋮----
-export type WSEventOrderEventV5 = WSPrivateTopicEventV5<
-  'order' | 'order.event',
-  WSEventOrderV5[]
->;
-⋮----
-export interface WSExecutionV5 {
-  category: CategoryV5;
-  symbol: string;
-  isLeverage: string;
-  orderId: string;
-  orderLinkId: string;
-  side: OrderSideV5;
-  orderPrice: string;
-  orderQty: string;
-  leavesQty: string;
-  createType: OrderCreateTypeV5;
-  orderType: OrderTypeV5;
-  stopOrderType: StopOrderTypeV5;
-  execFee: string;
-  feeCurrency: string; // Trading fee currency
-  execId: string;
-  execPrice: string;
-  execQty: string;
-  execPnl: string;
-  execType: ExecTypeV5;
-  execValue: string;
-  execTime: string;
-  isMaker: boolean;
-  feeRate: string;
-  tradeIv: string;
-  markIv: string;
-  markPrice: string;
-  indexPrice: string;
-  underlyingPrice: string;
-  blockTradeId: string;
-  closedSize: string;
-  extraFees: string;
-  seq: number;
-  marketUnit: string;
-}
-⋮----
-feeCurrency: string; // Trading fee currency
-⋮----
-export type WSExecutionEventV5 = WSPrivateTopicEventV5<
-  'execution',
-  WSExecutionV5[]
->;
-⋮----
-export interface WSEventExecutionV5 {
-  category: 'event' | string;
-  transId: string;
-  execId: string;
-  orderId: string;
-  orderLinkId: string;
-  symbol: string;
-  symbolId: number;
-  baseCoin: string;
-  quoteCoin: string;
-  settleCoin: string;
-  side: string;
-  feeCoin: string;
-  execType: string;
-  execPrice: string;
-  execValue: string;
-  execFee: string;
-  execFeeRate: string;
-  orderPrice: string;
-  ecContractType: number | string;
-  ecDirection: number | string;
-  ecDurationWindow: number;
-  ecTargetPrice: string;
-  ecLowerBound: string;
-  ecUpperBound: string;
-  ecOrderValue: string;
-  ecIndexPrice?: string;
-  ecPayout: string;
-  entryPrice: string;
-  settlePrice: string;
-  grossPayoutRatio: string;
-  sessionRpl: string;
-  transTime: string;
-  settleTimeMs: string;
-  crossSeq: string;
-  timeInForce: string;
-  extraFees: unknown[];
-}
-⋮----
-export type WSEventExecutionEventV5 = WSPrivateTopicEventV5<
-  'execution' | 'execution.event',
-  WSEventExecutionV5[]
->;
-⋮----
-export interface WSExecutionFastV5 {
-  category: CategoryV5;
-  symbol: string;
-  execId: string;
-  execPrice: string;
-  execQty: string;
-  orderId: string;
-  isMaker: boolean;
-  orderLinkId: string;
-  side: OrderSideV5;
-  execTime: string;
-  seq: number;
-  liquidity?: string;
-}
-⋮----
-export type WSExecutionFastEventV5 = WSPrivateTopicEventV5<
-  'execution.fast',
-  WSExecutionFastV5[]
->;
-⋮----
-export interface WSCoinV5 {
-  coin: string;
-  equity: string;
-  usdValue: string;
-  walletBalance: string;
-  free?: string;
-  locked: string;
-  spotHedgingQty: string;
-  borrowAmount: string;
-  availableToBorrow: string;
-  availableToWithdraw: string;
-  accruedInterest: string;
-  totalOrderIM: string;
-  totalPositionIM: string;
-  totalPositionMM: string;
+  trailingStop: string;
   unrealisedPnl: string;
   cumRealisedPnl: string;
-  bonus: string;
-  collateralSwitch: boolean;
-  marginCollateral: boolean;
-  spotBorrow: string;
-  colRes?: string;
-}
-⋮----
-export interface WSWalletV5 {
-  accountType: string;
-  accountLTV: string;
-  accountIMRate: string;
-  accountMMRate: string;
-  accountIMRateByMp: string;
-  accountMMRateByMp: string;
-  totalInitialMarginByMp: string;
-  totalMaintenanceMarginByMp: string;
-  totalEquity: string;
-  totalWalletBalance: string;
-  totalMarginBalance: string;
-  totalAvailableBalance: string;
-  totalPerpUPL: string;
-  totalInitialMargin: string;
-  totalMaintenanceMargin: string;
-  coin: WSCoinV5[];
-}
-⋮----
-export type WSWalletEventV5 = WSPrivateTopicEventV5<'wallet', WSWalletV5[]>;
-⋮----
-export interface WSGreeksV5 {
-  baseCoin: string;
-  totalDelta: string;
-  totalGamma: string;
-  totalVega: string;
-  totalTheta: string;
-}
-⋮----
-export type WSGreeksEventV5 = WSPrivateTopicEventV5<'greeks', WSGreeksV5[]>;
-⋮----
-export interface WSSpreadOrderV5 {
-  category: 'combination' | 'spot_leg' | 'future_leg';
-  symbol: string;
-  parentOrderId: string;
-  orderId: string;
-  orderLinkId: string;
-  side: OrderSideV5;
-  orderStatus: OrderStatusV5;
-  cancelType: OrderCancelTypeV5;
-  rejectReason: OrderRejectReasonV5;
-  timeInForce: OrderTimeInForceV5;
-  price: string;
-  qty: string;
-  avgPrice: string;
-  leavesQty: string;
-  leavesValue: string;
-  cumExecQty: string;
-  cumExecValue: string;
-  cumExecFee: string;
-  orderType: OrderTypeV5;
-  isLeverage: string;
   createdTime: string;
   updatedTime: string;
-  feeCurrency: string;
-  createType: OrderCreateTypeV5;
-  closedPnl: string;
-  cumFeeDetail?: Record<string, string>; // Cumulative trading fee details instead of cumExecFee and feeCurrency
 }
 ⋮----
-cumFeeDetail?: Record<string, string>; // Cumulative trading fee details instead of cumExecFee and feeCurrency
-⋮----
-export type WSSpreadOrderEventV5 = WSPrivateTopicEventV5<
-  'spread.order',
-  WSSpreadOrderV5[]
->;
-⋮----
-export interface WSSpreadExecutionV5 {
-  category: 'combination' | 'spot_leg' | 'future_leg';
+export interface ExecutionV5 {
   symbol: string;
-  isLeverage: string;
   orderId: string;
   orderLinkId: string;
   side: OrderSideV5;
   orderPrice: string;
   orderQty: string;
   leavesQty: string;
-  createType: OrderCreateTypeV5;
   orderType: OrderTypeV5;
+  stopOrderType?: StopOrderTypeV5;
   execFee: string;
   execFeeV2: string;
   feeCurrency: string; // Trading fee currency
-  parentExecId: string;
   execId: string;
   execPrice: string;
   execQty: string;
-  execPnl: string;
   execType: ExecTypeV5;
   execValue: string;
   execTime: string;
   isMaker: boolean;
   feeRate: string;
+  tradeIv?: string;
+  markIv?: string;
   markPrice: string;
-  closedSize: string;
+  indexPrice: string;
+  underlyingPrice?: string;
+  blockTradeId?: string;
+  closedSize?: string;
   seq: number;
+  extraFees: string;
 }
 ⋮----
 feeCurrency: string; // Trading fee currency
 ⋮----
-export type WSSpreadExecutionEventV5 = WSPrivateTopicEventV5<
-  'spread.execution',
-  WSSpreadExecutionV5[]
->;
-⋮----
-export interface WSInsuranceV5 {
-  coin: string;
-  symbols: string;
-  balance: string;
-  updateTime: string;
-}
-⋮----
-export type WSInsuranceEventV5 = WSPublicTopicEventV5<
-  'insurance.USDT' | 'insurance.USDC' | 'insurance.inverse',
-  'snapshot' | 'delta',
-  WSInsuranceV5[]
->;
-⋮----
-export interface WSPriceLimitV5 {
+export interface ClosedPnLV5 {
   symbol: string;
-  buyLmt: string;
-  sellLmt: string;
+  orderId: string;
+  side: string;
+  qty: string;
+  orderPrice: string;
+  orderType: OrderTypeV5;
+  execType: ExecTypeV5;
+  closedSize: string;
+  openFee: string;
+  closeFee: string;
+  cumEntryValue: string;
+  avgEntryPrice: string;
+  cumExitValue: string;
+  avgExitPrice: string;
+  closedPnl: string;
+  fillCount: string;
+  leverage: string;
+  createdTime: string;
+  updatedTime: string;
 }
 ⋮----
-export type WSPriceLimitEventV5 = WSPublicTopicEventV5<
-  string,
-  'snapshot',
-  WSPriceLimitV5
->;
-⋮----
-export interface WSADLAlertV5 {
-  c: string; // Token of the insurance pool
-  s: string; // Trading pair name
-  b: string; // Balance of the insurance fund. For shared insurance pool, follows T+1 refresh (updated daily at 00:00 UTC)
-  mb: string; // Deprecated: always returns empty string. Previously: Maximum balance of the insurance pool in the last 8 hours
-  i_pr: string; // PnL ratio threshold for triggering contract PnL drawdown ADL
-  pr: string; // Symbol's PnL drawdown ratio in the last 8 hours. Used to determine whether ADL is triggered or stopped
-  adl_tt: string; // Trigger threshold for contract PnL drawdown ADL
-  adl_sr: string; // Stop ratio threshold for contract PnL drawdown ADL
+export interface MovePositionResultV5 {
+  blockTradeId: string;
+  status: 'Processing' | 'Rejected';
+  rejectParty: '' | 'Taker' | 'Maker' | 'bybit';
 }
 ⋮----
-c: string; // Token of the insurance pool
-s: string; // Trading pair name
-b: string; // Balance of the insurance fund. For shared insurance pool, follows T+1 refresh (updated daily at 00:00 UTC)
-mb: string; // Deprecated: always returns empty string. Previously: Maximum balance of the insurance pool in the last 8 hours
-i_pr: string; // PnL ratio threshold for triggering contract PnL drawdown ADL
-pr: string; // Symbol's PnL drawdown ratio in the last 8 hours. Used to determine whether ADL is triggered or stopped
-adl_tt: string; // Trigger threshold for contract PnL drawdown ADL
-adl_sr: string; // Stop ratio threshold for contract PnL drawdown ADL
-⋮----
-export type WSADLAlertEventV5 = WSPublicTopicEventV5<
-  'adlAlert.USDT' | 'adlAlert.USDC' | 'adlAlert.inverse',
-  'snapshot',
-  WSADLAlertV5[]
->;
-⋮----
-export type WSSystemStatusEventV5 = WSPublicTopicEventV5<
-  'system.status',
-  'snapshot',
-  SystemStatusItemV5[]
->;
-⋮----
-/**
- * RFQ WebSocket Events
- */
-⋮----
-/**
- * RFQ Inquiry Channel
- * Private push for RFQ inquiries sent or received by the user
- * Topics: rfq.open.rfqs, rfq.site.rfqs
- */
-export type WSRFQInquiryEventV5 = WSPrivateTopicEventV5<
-  'rfq.open.rfqs' | 'rfq.site.rfqs',
-  RFQItemV5[]
->;
-⋮----
-/**
- * RFQ Quote Channel
- * Private push for quotes sent or received by the user
- * Topics: rfq.open.quotes, rfq.site.quotes
- */
-export type WSRFQQuoteEventV5 = WSPrivateTopicEventV5<
-  'rfq.open.quotes' | 'rfq.site.quotes',
-  RFQQuoteItemV5[]
->;
-⋮----
-/**
- * RFQ Trade Channel
- * Private push for block trades executed by the user
- * Topics: rfq.open.trades, rfq.site.trades
- */
-export type WSRFQTradeEventV5 = WSPrivateTopicEventV5<
-  'rfq.open.trades' | 'rfq.site.trades',
-  RFQTradeV5[]
->;
-⋮----
-/**
- * RFQ Public Trade Channel
- * Public push for all block trades
- * Topics: rfq.open.public.trades, rfq.site.public.trades
- */
-export type WSRFQPublicTradeEventV5 = WSPublicTopicEventV5<
-  'rfq.open.public.trades' | 'rfq.site.public.trades',
-  'snapshot',
-  RFQPublicTradeV5[]
->;
-
-================
-File: src/websocket-client.ts
-================
-/* eslint-disable @typescript-eslint/no-unused-vars */
-⋮----
-import {
-  MessageEventLike,
-  WSCategoryV5,
-  WSClientConfigurableOptions,
-  WsKey,
-  WsMarket,
-  WsTopic,
-} from './types';
-import {
-  Exact,
-  WSAPIOperation,
-  WsAPIOperationResponseMap,
-  WSAPIRequest,
-  WsAPITopicRequestParamMap,
-  WsAPIWsKeyTopicMap,
-  WsOperation,
-  WsRequestOperationBybit,
-} from './types/websockets/ws-api';
-import {
-  APIID,
-  DefaultLogger,
-  getMaxTopicsPerSubscribeEvent,
-  getNormalisedTopicRequests,
-  getPromiseRefForWSAPIRequest,
-  getTopicsPerWSKey,
-  getWsKeyForTopic,
-  getWsUrl,
-  isPrivateWsTopic,
-  isTopicSubscriptionConfirmation,
-  isTopicSubscriptionSuccess,
-  isWSAPIResponse,
-  isWsPong,
-  neverGuard,
-  WS_AUTH_ON_CONNECT_KEYS,
-  WS_KEY_MAP,
-  WSConnectedResult,
-  WsTopicRequest,
-} from './util';
-import {
-  BaseWebsocketClient,
-  EmittableEvent,
-  MidflightWsRequestEvent,
-} from './util/BaseWSClient';
-import { SignAlgorithm, signMessage } from './util/webCryptoAPI';
-⋮----
-export interface WSAPIRequestFlags {
-  /** If true, will skip auth requirement for WS API connection */
-  authIsOptional?: boolean | undefined;
+export interface MovePositionHistoryV5 {
+  blockTradeId: string;
+  category: 'linear' | 'spot' | 'option';
+  orderId: string;
+  userId: number;
+  symbol: string;
+  side: 'Buy' | 'Sell';
+  price: string;
+  qty: string;
+  execFee: string;
+  status: 'Processing' | 'Filled' | 'Rejected';
+  execId: string;
+  reduceOnly: boolean;
+  resultCode: number;
+  resultMessage: string;
+  createdAt: number;
+  updatedAt: number;
+  rejectParty: '' | 'Taker' | 'Maker' | 'bybit';
 }
 ⋮----
-/** If true, will skip auth requirement for WS API connection */
-⋮----
-export class WebsocketClient extends BaseWebsocketClient<
-⋮----
-constructor(options?: WSClientConfigurableOptions, logger?: DefaultLogger)
-⋮----
-/**
-   * Request connection of all dependent (public & private) websockets, instead of waiting
-   * for automatic connection by SDK.
-   */
-public connectAll(): Promise<WSConnectedResult | undefined>[]
-⋮----
-/**
-   * Ensures the WS API connection is active and ready.
-   *
-   * You do not need to call this, but if you call this before making any WS API requests,
-   * it can accelerate the first request (by preparing the connection in advance).
-   */
-public connectWSAPI(): Promise<unknown>
-⋮----
-/** This call automatically ensures the connection is active AND authenticated before resolving */
-⋮----
-public connectPublic(): Promise<WSConnectedResult | undefined>[]
-⋮----
-public connectPrivate(): Promise<WSConnectedResult | undefined>
-⋮----
-/**
-   * Subscribe to V5 topics & track/persist them.
-   * @param wsTopics - topic or list of topics
-   * @param category - the API category this topic is for (e.g. "linear", or "event" for Event Contract public topics).
-   * The value is only important when connecting to public topics and will be ignored for private topics.
-   * @param isPrivateTopic - optional - the library will try to detect private topics, you can use this
-   * to mark a topic as private (if the topic isn't recognised yet)
-   */
-public subscribeV5(
-    wsTopics: WsTopic[] | WsTopic,
-    category: WSCategoryV5,
-    isPrivateTopic?: boolean,
-  ): Promise<unknown>[]
-⋮----
-// Sort into per-WsKey batches, in case there is a mix of topics here
-⋮----
-// Prevent duplicate requests to the same topic
-⋮----
-// Batch sub topics per ws key
-⋮----
-// Return promise to resolve midflight WS request (only works if already connected before request)
-⋮----
-/**
-   * Unsubscribe from V5 topics & remove them from memory. They won't be re-subscribed to if the
-   * connection reconnects.
-   *
-   * @param wsTopics - topic or list of topics
-   * @param category - the API category this topic is for (e.g. "linear", or "event" for Event Contract public topics). The value is only
-   * important when connecting to public topics and will be ignored for private topics.
-   * @param isPrivateTopic - optional - the library will try to detect private topics, you can
-   * use this to mark a topic as private (if the topic isn't recognised yet)
-   */
-public unsubscribeV5(
-    wsTopics: WsTopic[] | WsTopic,
-    category: WSCategoryV5,
-    isPrivateTopic?: boolean,
-  ): Promise<unknown>[]
-⋮----
-// Sort into per-WsKey batches, in case there is a mix of topics here
-⋮----
-// Batch sub topics per ws key
-⋮----
-// Return promise to resolve midflight WS request (only works if already connected before request)
-⋮----
-/**
-   * Note: subscribeV5() might be simpler to use. The end result is the same.
-   *
-   * Request subscription to one or more topics. Pass topics as either an array of strings,
-   * or array of objects (if the topic has parameters).
-   *
-   * Objects should be formatted as {topic: string, params: object, category: WSCategoryV5}.
-   *
-   * - Subscriptions are automatically routed to the correct websocket connection.
-   * - Authentication/connection is automatic.
-   * - Resubscribe after network issues is automatic.
-   *
-   * Call `unsubscribe(topics)` to remove topics
-   */
-public subscribe(
-    requests:
-      | (WsTopicRequest<WsTopic> | WsTopic)
-      | (WsTopicRequest<WsTopic> | WsTopic)[],
-    requestedWsKey?: WsKey,
-  )
-⋮----
-// Batch sub topics per ws key
-⋮----
-/**
-   * Note: unsubscribe() might be simpler to use. The end result is the same.
-   * Unsubscribe from one or more topics. Similar to subscribe() but in reverse.
-   *
-   * - Requests are automatically routed to the correct websocket connection.
-   * - These topics will be removed from the topic cache, so they won't be subscribed to again.
-   */
-public unsubscribe(
-    requests:
-      | (WsTopicRequest<WsTopic> | WsTopic)
-      | (WsTopicRequest<WsTopic> | WsTopic)[],
-    wsKey?: WsKey,
-  )
-⋮----
-// Batch sub topics per ws key
-⋮----
-/**
-   *
-   *
-   *
-   * WS API Methods - similar to the REST API, but via WebSockets
-   * https://bybit-exchange.github.io/docs/v5/websocket/trade/guideline
-   *
-   *
-   *
-   */
-⋮----
-/**
-   * Send a Websocket API command/request on a connection. Returns a promise that resolves on reply.
-   *
-   * WS API Documentation for list of operations and parameters:
-   * https://bybit-exchange.github.io/docs/v5/websocket/trade/guideline
-   *
-   * Returned promise is rejected if:
-   * - an exception is detected in the reply, OR
-   * - the connection disconnects for any reason (even if automatic reconnect will happen).
-   *
-   * Authentication is automatic. If you didn't request authentication yourself, there might
-   * be a small delay after your first request, while the SDK automatically authenticates.
-   *
-   * @param wsKey - The connection this event is for. Currently only "v5PrivateTrade" is supported
-   * for Bybit, since that is the dedicated WS API connection.
-   * @param operation - The command being sent, e.g. "order.create" to submit a new order.
-   * @param params - Any request parameters for the command. E.g. `OrderParamsV5` to submit a new
-   * order. Only send parameters for the request body. Everything else is automatically handled.
-   * @returns Promise - tries to resolve with async WS API response. Rejects if disconnected or exception is seen in async WS API response
-   */
-⋮----
-// This overload allows the caller to omit the 3rd param, if it isn't required
-sendWSAPIRequest<
-    TWSKey extends keyof WsAPIWsKeyTopicMap,
-    TWSOperation extends WsAPIWsKeyTopicMap[TWSKey],
-    TWSParams extends Exact<WsAPITopicRequestParamMap[TWSOperation]>,
-  >(
-    wsKey: TWSKey,
-    operation: TWSOperation,
-    params?: TWSParams extends void | never ? undefined : TWSParams,
-    requestFlags?: WSAPIRequestFlags,
-  ): Promise<WsAPIOperationResponseMap[TWSOperation]>;
-⋮----
-// These overloads give stricter types than mapped generics, since generic constraints
-// do not trigger excess property checks
-// Without these overloads, TypeScript won't complain if you include an
-// unexpected property with your request (if it doesn't clash with an existing property)
-sendWSAPIRequest<TWSOperation extends WSAPIOperation = 'order.create'>(
-    wsKey: typeof WS_KEY_MAP.v5PrivateTrade,
-    operation: TWSOperation,
-    params: WsAPITopicRequestParamMap[TWSOperation],
-    requestFlags?: WSAPIRequestFlags,
-  ): Promise<WsAPIOperationResponseMap[TWSOperation]>;
-⋮----
-sendWSAPIRequest<TWSOperation extends WSAPIOperation = 'order.amend'>(
-    wsKey: typeof WS_KEY_MAP.v5PrivateTrade,
-    operation: TWSOperation,
-    params: WsAPITopicRequestParamMap[TWSOperation],
-    requestFlags?: WSAPIRequestFlags,
-  ): Promise<WsAPIOperationResponseMap[TWSOperation]>;
-⋮----
-sendWSAPIRequest<TWSOperation extends WSAPIOperation = 'order.cancel'>(
-    wsKey: typeof WS_KEY_MAP.v5PrivateTrade,
-    operation: TWSOperation,
-    params: WsAPITopicRequestParamMap[TWSOperation],
-    requestFlags?: WSAPIRequestFlags,
-  ): Promise<WsAPIOperationResponseMap[TWSOperation]>;
-⋮----
-async sendWSAPIRequest<
-    TWSKey extends keyof WsAPIWsKeyTopicMap,
-    TWSOperation extends WsAPIWsKeyTopicMap[TWSKey],
-    TWSParams extends Exact<WsAPITopicRequestParamMap[TWSOperation]>,
-    TWSAPIResponse extends
-      WsAPIOperationResponseMap[TWSOperation] = WsAPIOperationResponseMap[TWSOperation],
-  >(
-    wsKey: WsKey = WS_KEY_MAP.v5PrivateTrade,
-    operation: TWSOperation,
-    params: TWSParams,
-    requestFlags?: WSAPIRequestFlags,
-  ): Promise<WsAPIOperationResponseMap[TWSOperation]>
-⋮----
-// Some commands don't require authentication.
-⋮----
-// Sign, if needed
-⋮----
-// Store deferred promise, resolved within the "resolveEmittableEvents" method while parsing incoming events
-⋮----
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-⋮----
-// Enrich returned promise with request context for easier debugging
-⋮----
-// throw e;
-⋮----
-// Send event
-⋮----
-// Return deferred promise, so caller can await this call
-⋮----
-/**
-   *
-   *
-   * Internal methods - not intended for public use
-   *
-   *
-   */
-⋮----
-/**
-   * Note: implementing this method will wipe the WsStore state for this WsKey, once this method returns
-   */
-protected isCustomReconnectionNeeded(): boolean
-⋮----
-protected async triggerCustomReconnectionWorkflow(): Promise<void>
-⋮----
-/**
-   * @returns The WS URL to connect to for this WS key
-   */
-protected async getWsUrl(wsKey: WsKey): Promise<string>
-⋮----
-// If auth is needed for this wsKey URL, this returns a suffix
-⋮----
-/**
-   * Return params required to make authorized request
-   */
-private async getWsAuthURLSuffix(): Promise<string>
-⋮----
-private async signMessage(
-    paramsStr: string,
-    secret: string,
-    method?: 'hex' | 'base64',
-    algorithm: SignAlgorithm = 'SHA-256',
-  ): Promise<string>
-⋮----
-protected async getWsAuthRequestEvent(
-    wsKey: WsKey,
-  ): Promise<WsRequestOperationBybit<string>>
-⋮----
-private async getWsAuthSignature(
-    wsKey: WsKey,
-  ): Promise<{ expiresAt: number; signature: string }>
-⋮----
-undefined, // Let the function automatically determine encoding based on key type
-⋮----
-private async signWSAPIRequest<TRequestParams = object>(
-    requestEvent: WSAPIRequest<TRequestParams>,
-  ): Promise<WSAPIRequest<TRequestParams>>
-⋮----
-// Not needed for Bybit. Auth happens only on connection open, automatically.
-⋮----
-protected sendPingEvent(wsKey: WsKey)
-⋮----
-protected sendPongEvent(wsKey: WsKey)
-⋮----
-/** Force subscription requests to be sent in smaller batches, if a number is returned */
-protected getMaxTopicsPerSubscribeEvent(wsKey: WsKey): number | null
-⋮----
-protected authPrivateConnectionsOnConnect(_wsKey: WsKey): boolean
-⋮----
-/**
-   * @returns one or more correctly structured request events for performing a operations over WS. This can vary per exchange spec.
-   */
-protected async getWsRequestEvents(
-    market: WsMarket,
-    operation: WsOperation,
-    requests: WsTopicRequest<WsTopic>[],
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
-    _wsKey: WsKey,
-  ): Promise<MidflightWsRequestEvent<WsRequestOperationBybit<WsTopic>>[]>
-⋮----
-// eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
-⋮----
-// Previously used to track topics in a request. Keeping this for subscribe/unsubscribe requests, no need for incremental values
-⋮----
-protected getPrivateWSKeys(): WsKey[]
-⋮----
-protected isAuthOnConnectWsKey(wsKey: WsKey): boolean
-⋮----
-/**
-   * Determines if a topic is for a private channel, using a hardcoded list of strings
-   */
-protected isPrivateTopicRequest(request: WsTopicRequest<WsTopic>): boolean
-⋮----
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-protected isWsPing(msg: any): boolean
-⋮----
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-protected isWsPong(msg: any): boolean
-⋮----
-// public ws connections
-⋮----
-// private ws connections
-⋮----
-/**
-   * Abstraction called to sort ws events into emittable event types (response to a request, data update, etc)
-   */
-protected resolveEmittableEvents(
-    wsKey: WsKey,
-    event: MessageEventLike,
-  ): EmittableEvent[]
-⋮----
-// this.logger.trace('resolveEmittableEvents', {
-//   ...WS_LOGGER_CATEGORY,
-//   wsKey,
-//   parsed: JSON.stringify(parsed),
-// });
-⋮----
-// Only applies to the V5 WS topics
-⋮----
-// WS API response
-⋮----
-// eslint-disable-next-line max-len
-⋮----
-// WS API Exception
-⋮----
-// WS API Success
-⋮----
-// Messages for a subscribed topic all include the "topic" property
-⋮----
-// Messages that are a "reply" to a request/command (e.g. subscribe to these topics) typically include the "op" property
-⋮----
-// Failed request
-⋮----
-// These are r  equest/reply pattern events (e.g. after subscribing to topics or authenticating)
-⋮----
-// Request/reply pattern for authentication success
-⋮----
-// In case of catastrophic failure, fallback to noisy emit update
+export interface ClosedOptionsPositionV5 {
+  symbol: string;
+  side: 'Buy' | 'Sell';
+  totalOpenFee: string;
+  deliveryFee: string;
+  totalCloseFee: string;
+  qty: string;
+  closeTime: number;
+  avgExitPrice: string;
+  deliveryPrice: string;
+  openTime: number;
+  avgEntryPrice: string;
+  totalPnl: string;
+}
 
 ================
 File: .gitignore
@@ -14852,278 +13726,1220 @@ export interface ReferralUserInvitationsResultV5 {
 }
 
 ================
-File: src/types/websockets/ws-general.ts
+File: src/types/websockets/ws-events.ts
 ================
-import { AxiosRequestConfig } from 'axios';
-import type { ClientRequestArgs } from 'http';
 import WebSocket from 'isomorphic-ws';
 ⋮----
-import { APIRegion, RestClientOptions, WS_KEY_MAP } from '../../util';
+import {
+  RFQItemV5,
+  RFQPublicTradeV5,
+  RFQQuoteItemV5,
+  RFQTradeV5,
+} from '../response/v5-rfq';
+import {
+  CategoryV5,
+  ExecTypeV5,
+  OCOTriggerTypeV5,
+  OrderCancelTypeV5,
+  OrderCreateTypeV5,
+  OrderRejectReasonV5,
+  OrderSideV5,
+  OrderSMPTypeV5,
+  OrderStatusV5,
+  OrderTimeInForceV5,
+  OrderTriggerByV5,
+  OrderTypeV5,
+  PositionIdx,
+  PositionSideV5,
+  PositionStatusV5,
+  StopOrderTypeV5,
+  SystemStatusItemV5,
+  TPSLModeV5,
+  TradeModeV5,
+} from '../shared-v5';
+import { WsKey } from './ws-general';
 ⋮----
-/** For spot markets, spotV3 is recommended */
-export type APIMarket = 'v5';
-⋮----
-// Same as inverse futures
-export type WsPublicInverseTopic =
-  | 'orderBookL2_25'
-  | 'orderBookL2_200'
-  | 'trade'
-  | 'insurance'
-  | 'instrument_info'
-  | 'klineV2';
-⋮----
-export type WsPublicUSDTPerpTopic =
-  | 'orderBookL2_25'
-  | 'orderBookL2_200'
-  | 'trade'
-  | 'insurance'
-  | 'instrument_info'
-  | 'kline';
-⋮----
-export type WsPublicSpotV1Topic =
-  | 'trade'
-  | 'realtimes'
-  | 'kline'
-  | 'depth'
-  | 'mergedDepth'
-  | 'diffDepth';
-⋮----
-export type WsPublicSpotV2Topic =
-  | 'depth'
-  | 'kline'
-  | 'trade'
-  | 'bookTicker'
-  | 'realtimes';
-⋮----
-export type WsPublicTopics =
-  | WsPublicInverseTopic
-  | WsPublicUSDTPerpTopic
-  | WsPublicSpotV1Topic
-  | WsPublicSpotV2Topic
-  | string;
-⋮----
-// Same as inverse futures
-export type WsPrivateInverseTopic =
-  | 'position'
-  | 'execution'
-  | 'order'
-  | 'stop_order';
-⋮----
-export type WsPrivateUSDTPerpTopic =
-  | 'position'
-  | 'execution'
-  | 'order'
-  | 'stop_order'
-  | 'wallet';
-⋮----
-export type WsPrivateSpotTopic =
-  | 'outboundAccountInfo'
-  | 'executionReport'
-  | 'ticketInfo';
-⋮----
-export type WsPrivateTopic =
-  | WsPrivateInverseTopic
-  | WsPrivateUSDTPerpTopic
-  | WsPrivateSpotTopic
-  | string;
-⋮----
-export type WsTopic = WsPublicTopics | WsPrivateTopic;
-⋮----
-/** This is used to differentiate between each of the available websocket streams (as bybit has multiple websockets) */
-export type WsKey = (typeof WS_KEY_MAP)[keyof typeof WS_KEY_MAP];
-export type WsMarket = 'all';
-⋮----
-export interface WSClientConfigurableOptions {
-  /** Your API key */
-  key?: string;
-
-  /** Your API secret */
-  secret?: string;
-
-  /**
-   * Set to `true` to connect to Bybit's testnet environment.
-   *
-   * Notes:
-   *
-   * - If demo trading, `testnet` should be set to false!
-   * - If testing a strategy, use demo trading instead. Testnet market data is very different from real market conditions.
-   */
-  testnet?: boolean;
-
-  /**
-   * Set to `true` to connect to Bybit's V5 demo trading: https://bybit-exchange.github.io/docs/v5/demo
-   *
-   * Only the "V5" "market" is supported here.
-   */
-  demoTrading?: boolean;
-
-  /**
-   * The API group this client should connect to. The V5 market is currently used by default.
-   *
-   * Only the "V5" "market" is supported here.
-   */
-  market?: APIMarket;
-
-  /** Define a recv window when preparing a private websocket signature. This is in milliseconds, so 5000 == 5 seconds */
-  recvWindow?: number;
-
-  /** How often to check if the connection is alive */
-  pingInterval?: number;
-
-  /** How long to wait for a pong (heartbeat reply) before assuming the connection is dead */
-  pongTimeout?: number;
-
-  /** Delay in milliseconds before respawning the connection */
-  reconnectTimeout?: number;
-
-  /**
-   * Select WebSocket routing with the same region values as REST. Uses a
-   * dedicated mainnet stream when Bybit documents one for that region.
-   * Top-level `apiRegion` takes precedence over `restOptions.apiRegion`.
-   */
-  apiRegion?: APIRegion;
-
-  /**
-   * Site ID sent as `x-site-id` during the Node.js WebSocket handshake.
-   * Brazil and Argentina internal accounts now use `stream.bybit.com` without this header.
-   * Keep passing it only if a remaining site still requires `x-site-id`.
-   */
-  siteId?: string;
-
-  /**
-   * REST options reused for WebSocket routing.
-   * Regional and site ID values are retained as fallbacks; prefer the matching
-   * top-level `apiRegion` and `siteId` options.
-   */
-  restOptions?: RestClientOptions;
-  requestOptions?: AxiosRequestConfig;
-
-  wsOptions?: {
-    protocols?: string[];
-    agent?: any;
-  } & (
-    | Omit<Partial<WebSocket.ClientOptions>, 'agent'>
-    | Omit<Partial<ClientRequestArgs>, 'agent'>
-  );
-
-  wsUrl?: string;
-
-  /**
-   * Default: false.
-   *
-   * When enabled, any calls to the subscribe method will return a promise.
-   * Note: internally, subscription requests are sent in batches. This may not behave as expected when
-   * subscribing to a large number of topics, especially if you are not yet connected when subscribing.
-   */
-  promiseSubscribeRequests?: boolean;
-
-  /**
-   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
-   *
-   * Look in the examples folder for a demonstration on using node's createHmac instead.
-   */
-  customSignMessageFn?: (message: string, secret: string) => Promise<string>;
+export interface MessageEventLike {
+  target: WebSocket;
+  type: 'message';
+  data: string;
 }
 ⋮----
-/** Your API key */
+export function isMessageEvent(msg: unknown): msg is MessageEventLike
 ⋮----
-/** Your API secret */
+export interface WSPublicTopicEventV5<TTopic extends string, TType, TData> {
+  id?: string;
+  topic: TTopic;
+  type: TType;
+  /** Cross sequence */
+  cs?: number;
+  /** Event timestamp */
+  ts: number;
+  data: TData;
+  /**
+   * matching engine timestamp (correlated with T from public trade channel)
+   */
+  cts: number;
+  /**
+   * Internal reference, can be used to determine if this is spot/linear/inverse/etc
+   */
+  wsKey: WsKey;
+}
+⋮----
+/** Cross sequence */
+⋮----
+/** Event timestamp */
 ⋮----
 /**
-   * Set to `true` to connect to Bybit's testnet environment.
-   *
-   * Notes:
-   *
-   * - If demo trading, `testnet` should be set to false!
-   * - If testing a strategy, use demo trading instead. Testnet market data is very different from real market conditions.
+   * matching engine timestamp (correlated with T from public trade channel)
    */
 ⋮----
 /**
-   * Set to `true` to connect to Bybit's V5 demo trading: https://bybit-exchange.github.io/docs/v5/demo
-   *
-   * Only the "V5" "market" is supported here.
+   * Internal reference, can be used to determine if this is spot/linear/inverse/etc
    */
 ⋮----
+export interface WSPrivateTopicEventV5<TTopic extends string, TData> {
+  id?: string;
+  topic: TTopic;
+  creationTime: number;
+  data: TData;
+  wsKey: WsKey;
+}
+⋮----
+export interface WSOrderbookV5 {
+  /** Symbol */
+  s: string;
+  /** [price, qty][] */
+  b: [string, string][];
+  /** [price, qty][] */
+  a: [string, string][];
+  /** Update ID */
+  u: number;
+  /** Cross sequence */
+  seq: number;
+}
+⋮----
+/** Symbol */
+⋮----
+/** [price, qty][] */
+⋮----
+/** [price, qty][] */
+⋮----
+/** Update ID */
+⋮----
+/** Cross sequence */
+⋮----
+export type WSOrderbookEventV5 = WSPublicTopicEventV5<
+  string,
+  'delta' | 'snapshot',
+  WSOrderbookV5
+>;
+⋮----
+export interface WSTradeV5 {
+  T: number;
+  s: string;
+  S: OrderSideV5;
+  v: string;
+  p: string;
+  L?: string;
+  i: string;
+  BT: boolean;
+  RPI?: boolean;
+  mP?: string;
+  iP?: string;
+  mIv?: string;
+  iv?: string;
+}
+⋮----
+export type WSTradeEventV5 = WSPublicTopicEventV5<
+  string,
+  'snapshot',
+  WSTradeV5[]
+>;
+⋮----
+export interface WSEventOrderbookV5 {
+  s: string;
+  r: [string, string][];
+  u: number;
+  seq: number;
+}
+⋮----
+export type WSEventOrderbookEventV5 = WSPublicTopicEventV5<
+  string,
+  'delta' | 'snapshot',
+  WSEventOrderbookV5
+>;
+⋮----
+export interface WSEventPublicTradeV5 {
+  T: number;
+  s: string;
+  r: string;
+  a: string;
+  i: string;
+  seq: number;
+}
+⋮----
+export type WSEventPublicTradeEventV5 = WSPublicTopicEventV5<
+  string,
+  'snapshot',
+  WSEventPublicTradeV5[]
+>;
+⋮----
 /**
-   * The API group this client should connect to. The V5 market is currently used by default.
-   *
-   * Only the "V5" "market" is supported here.
-   */
+ *  WSTickerV5 is the data structure for the "linear" ticker channel
+ *  */
+export interface WSTickerV5 {
+  symbol: string;
+  tickDirection: string;
+  price24hPcnt: string;
+  lastPrice: string;
+  prevPrice24h: string;
+  highPrice24h: string;
+  lowPrice24h: string;
+  prevPrice1h: string;
+  markPrice: string;
+  indexPrice: string;
+  openInterest: string;
+  openInterestValue: string;
+  singleOpenInterest?: string;
+  singleOpenInterestValue?: string;
+  turnover24h: string;
+  volume24h: string;
+  nextFundingTime: string;
+  fundingRate: string;
+  bid1Price: string;
+  bid1Size: string;
+  ask1Price: string;
+  ask1Size: string;
+  deliveryTime?: string;
+  basisRate?: string;
+  deliveryFeeRate?: string;
+  predictedDeliveryPrice?: string;
+  preOpenPrice?: string;
+  preQty?: string;
+  curPreListingPhase?: string;
+  fundingIntervalHour?: string;
+  fundingCap?: string;
+  basisRateYear?: string;
+}
 ⋮----
-/** Define a recv window when preparing a private websocket signature. This is in milliseconds, so 5000 == 5 seconds */
+export interface WSTickerOptionV5 {
+  symbol: string;
+  bidPrice: string;
+  bidSize: string;
+  bidIv: string;
+  askPrice: string;
+  askSize: string;
+  askIv: string;
+  lastPrice: string;
+  highPrice24h: string;
+  lowPrice24h: string;
+  markPrice: string;
+  indexPrice: string;
+  markPriceIv: string;
+  underlyingPrice: string;
+  openInterest: string;
+  turnover24h: string;
+  volume24h: string;
+  totalVolume: string;
+  totalTurnover: string;
+  delta: string;
+  gamma: string;
+  vega: string;
+  theta: string;
+  predictedDeliveryPrice: string;
+  change24h: string;
+}
 ⋮----
-/** How often to check if the connection is alive */
+export interface WSTickerSpotV5 {
+  symbol: string;
+  lastPrice: string;
+  highPrice24h: string;
+  lowPrice24h: string;
+  prevPrice24h: string;
+  volume24h: string;
+  turnover24h: string;
+  price24hPcnt: string;
+  usdIndexPrice: string;
+}
 ⋮----
-/** How long to wait for a pong (heartbeat reply) before assuming the connection is dead */
+export type WSTickerEventV5 = WSPublicTopicEventV5<
+  string,
+  'snapshot' | 'delta',
+  WSTickerV5 | WSTickerOptionV5 | WSTickerSpotV5
+>;
 ⋮----
-/** Delay in milliseconds before respawning the connection */
+export interface WSKlineV5 {
+  start: number;
+  end: number;
+  interval: string;
+  open: string;
+  close: string;
+  high: string;
+  low: string;
+  volume: string;
+  turnover: string;
+  confirm: boolean;
+  timestamp: number;
+}
+⋮----
+export type WSKlineEventV5 = WSPublicTopicEventV5<
+  string,
+  'snapshot',
+  WSKlineV5[]
+>;
+⋮----
+export interface WSLiquidationV5 {
+  T: number;
+  s: string;
+  S: OrderSideV5;
+  v: string;
+  p: string;
+}
+⋮----
+export type WSLiquidationEventV5 = WSPublicTopicEventV5<
+  string,
+  'snapshot',
+  WSLiquidationV5[]
+>;
+⋮----
+export interface WSPositionV5 {
+  category: string;
+  symbol: string;
+  side: PositionSideV5;
+  size: string;
+  positionIdx: PositionIdx;
+  tradeMode: TradeModeV5;
+  positionValue: string;
+  riskId: number;
+  riskLimitValue: string;
+  entryPrice: string;
+  markPrice: string;
+  leverage: string;
+  breakEvenPrice?: string; // Break even price, only for linear & inverse
+  positionBalance: string;
+  autoAddMargin: number;
+  positionMM: string;
+  positionIM: string;
+  positionIMByMp: string;
+  positionMMByMp: string;
+  liqPrice: string;
+  bustPrice: string;
+  tpslMode: string;
+  takeProfit: string;
+  stopLoss: string;
+  trailingStop: string;
+  unrealisedPnl: string;
+  curRealisedPnl: string;
+  sessionAvgPrice: string;
+  delta: string;
+  gamma: string;
+  vega: string;
+  theta: string;
+  cumRealisedPnl: string;
+  positionStatus: PositionStatusV5;
+  adlRankIndicator: number;
+  isReduceOnly: boolean;
+  mmrSysUpdatedTime: string;
+  leverageSysUpdatedTime: string;
+  createdTime: string;
+  updatedTime: string;
+  /** Position open timestamp (ms). Default `0` when not set. */
+  openTime: number;
+  seq: number;
+  netDeltaRatio?: string;
+}
+⋮----
+breakEvenPrice?: string; // Break even price, only for linear & inverse
+⋮----
+/** Position open timestamp (ms). Default `0` when not set. */
+⋮----
+export type WSPositionEventV5 = WSPrivateTopicEventV5<
+  'position',
+  WSPositionV5[]
+>;
+⋮----
+export interface WSEventPositionV5 {
+  symbol: string;
+  baseCoin: string;
+  settleCoin: string;
+  side: string;
+  ecContractType: string;
+  ecDirection: string;
+  avgPayoutRatio: string;
+  positionValue: string;
+  ecSettleTime: string;
+  cumClosedPnl: string;
+  createdTime: string;
+  updatedTime: string;
+  seq: number;
+}
+⋮----
+export type WSEventPositionEventV5 = WSPrivateTopicEventV5<
+  'position.event',
+  WSEventPositionV5[]
+>;
+⋮----
+export interface WSAccountOrderV5 {
+  category: CategoryV5;
+  orderId: string;
+  orderLinkId: string;
+  parentOrderLinkId?: string; // Linked parent order for attached TP/SL orders (futures & options)
+  isLeverage: string;
+  blockTradeId: string;
+  symbol: string;
+  price: string;
+  qty: string;
+  side: OrderSideV5;
+  positionIdx: PositionIdx;
+  orderStatus: OrderStatusV5;
+  createType: OrderCreateTypeV5;
+  cancelType: OrderCancelTypeV5;
+  rejectReason?: OrderRejectReasonV5;
+  avgPrice?: string;
+  leavesQty?: string;
+  leavesValue?: string;
+  cumExecQty: string;
+  cumExecValue: string;
+  cumExecFee: string;
+  closedPnl: string;
+  feeCurrency: string;
+  timeInForce: OrderTimeInForceV5;
+  orderType: OrderTypeV5;
+  stopOrderType: StopOrderTypeV5;
+  ocoTriggerType?: OCOTriggerTypeV5;
+  orderIv: string;
+  marketUnit?: 'baseCoin' | 'quoteCoin';
+  triggerPrice: string;
+  takeProfit: string;
+  stopLoss: string;
+  tpslMode?: TPSLModeV5;
+  tpLimitPrice?: string;
+  slLimitPrice?: string;
+  tpTriggerBy: string;
+  slTriggerBy: string;
+  triggerDirection: number;
+  triggerBy: OrderTriggerByV5;
+  lastPriceOnCreated: string;
+  reduceOnly: boolean;
+  closeOnTrigger: boolean;
+  placeType: string;
+  smpType: OrderSMPTypeV5;
+  smpGroup: string;
+  smpOrderId: string;
+  createdTime: string;
+  updatedTime: string;
+  cumFeeDetail?: Record<string, string>; // Cumulative trading fee details instead of cumExecFee and feeCurrency
+  rpiTakerAccess?: boolean;
+  rpiMatchedQty?: string;
+}
+⋮----
+parentOrderLinkId?: string; // Linked parent order for attached TP/SL orders (futures & options)
+⋮----
+cumFeeDetail?: Record<string, string>; // Cumulative trading fee details instead of cumExecFee and feeCurrency
+⋮----
+export type WSAccountOrderEventV5 = WSPrivateTopicEventV5<
+  'order',
+  WSAccountOrderV5[]
+>;
+⋮----
+export interface WSEventOrderV5 {
+  category: 'event' | string;
+  orderId: string;
+  orderLinkId: string;
+  symbol: string;
+  symbolId: number;
+  side: string;
+  baseCoin: string;
+  quoteCoin: string;
+  settleCoin: string;
+  orderStatus: string;
+  ecContractType: string;
+  ecDirection: string;
+  ecDurationWindow: number;
+  ecTargetPrice: string;
+  ecLowerBound: string;
+  ecUpperBound: string;
+  ecOrderValue: string;
+  ecIndexPrice: string;
+  ecSettleTime: string;
+  payoutRatio: string;
+  orderAvgPayoutRatio: string;
+  cumExecValue: string;
+  cumExecFee: string;
+  leavesValue: string;
+  cumPayout: string;
+  createType: number;
+  cancelType: string;
+  rejectReason: string;
+  extraFees: unknown[];
+  transTime: string;
+  createdTime: string;
+  updatedTime: string;
+}
+⋮----
+export type WSEventOrderEventV5 = WSPrivateTopicEventV5<
+  'order' | 'order.event',
+  WSEventOrderV5[]
+>;
+⋮----
+export interface WSExecutionV5 {
+  category: CategoryV5;
+  symbol: string;
+  isLeverage: string;
+  orderId: string;
+  orderLinkId: string;
+  side: OrderSideV5;
+  orderPrice: string;
+  orderQty: string;
+  leavesQty: string;
+  createType: OrderCreateTypeV5;
+  orderType: OrderTypeV5;
+  stopOrderType: StopOrderTypeV5;
+  execFee: string;
+  feeCurrency: string; // Trading fee currency
+  execId: string;
+  execPrice: string;
+  execQty: string;
+  execPnl: string;
+  execType: ExecTypeV5;
+  execValue: string;
+  execTime: string;
+  isMaker: boolean;
+  feeRate: string;
+  tradeIv: string;
+  markIv: string;
+  markPrice: string;
+  indexPrice: string;
+  underlyingPrice: string;
+  blockTradeId: string;
+  closedSize: string;
+  extraFees: string;
+  seq: number;
+  marketUnit: string;
+}
+⋮----
+feeCurrency: string; // Trading fee currency
+⋮----
+export type WSExecutionEventV5 = WSPrivateTopicEventV5<
+  'execution',
+  WSExecutionV5[]
+>;
+⋮----
+export interface WSEventExecutionV5 {
+  category: 'event' | string;
+  transId: string;
+  execId: string;
+  orderId: string;
+  orderLinkId: string;
+  symbol: string;
+  symbolId: number;
+  baseCoin: string;
+  quoteCoin: string;
+  settleCoin: string;
+  side: string;
+  feeCoin: string;
+  execType: string;
+  execPrice: string;
+  execValue: string;
+  execFee: string;
+  execFeeRate: string;
+  orderPrice: string;
+  ecContractType: number | string;
+  ecDirection: number | string;
+  ecDurationWindow: number;
+  ecTargetPrice: string;
+  ecLowerBound: string;
+  ecUpperBound: string;
+  ecOrderValue: string;
+  ecIndexPrice?: string;
+  ecPayout: string;
+  entryPrice: string;
+  settlePrice: string;
+  grossPayoutRatio: string;
+  sessionRpl: string;
+  transTime: string;
+  settleTimeMs: string;
+  crossSeq: string;
+  timeInForce: string;
+  extraFees: unknown[];
+}
+⋮----
+export type WSEventExecutionEventV5 = WSPrivateTopicEventV5<
+  'execution' | 'execution.event',
+  WSEventExecutionV5[]
+>;
+⋮----
+export interface WSExecutionFastV5 {
+  category: CategoryV5;
+  symbol: string;
+  execId: string;
+  execPrice: string;
+  execQty: string;
+  orderId: string;
+  isMaker: boolean;
+  orderLinkId: string;
+  side: OrderSideV5;
+  execTime: string;
+  seq: number;
+  liquidity?: string;
+}
+⋮----
+export type WSExecutionFastEventV5 = WSPrivateTopicEventV5<
+  'execution.fast',
+  WSExecutionFastV5[]
+>;
+⋮----
+export interface WSCoinV5 {
+  coin: string;
+  equity: string;
+  usdValue: string;
+  walletBalance: string;
+  free?: string;
+  locked: string;
+  spotHedgingQty: string;
+  borrowAmount: string;
+  availableToBorrow: string;
+  availableToWithdraw: string;
+  accruedInterest: string;
+  totalOrderIM: string;
+  totalPositionIM: string;
+  totalPositionMM: string;
+  unrealisedPnl: string;
+  cumRealisedPnl: string;
+  bonus: string;
+  collateralSwitch: boolean;
+  marginCollateral: boolean;
+  spotBorrow: string;
+  colRes?: string;
+}
+⋮----
+export interface WSWalletV5 {
+  accountType: string;
+  accountLTV: string;
+  accountIMRate: string;
+  accountMMRate: string;
+  accountIMRateByMp: string;
+  accountMMRateByMp: string;
+  totalInitialMarginByMp: string;
+  totalMaintenanceMarginByMp: string;
+  totalEquity: string;
+  totalWalletBalance: string;
+  totalMarginBalance: string;
+  totalAvailableBalance: string;
+  totalPerpUPL: string;
+  totalInitialMargin: string;
+  totalMaintenanceMargin: string;
+  coin: WSCoinV5[];
+}
+⋮----
+export type WSWalletEventV5 = WSPrivateTopicEventV5<'wallet', WSWalletV5[]>;
+⋮----
+export interface WSGreeksV5 {
+  baseCoin: string;
+  totalDelta: string;
+  totalGamma: string;
+  totalVega: string;
+  totalTheta: string;
+}
+⋮----
+export type WSGreeksEventV5 = WSPrivateTopicEventV5<'greeks', WSGreeksV5[]>;
 ⋮----
 /**
-   * Select WebSocket routing with the same region values as REST. Uses a
-   * dedicated mainnet stream when Bybit documents one for that region.
-   * Top-level `apiRegion` takes precedence over `restOptions.apiRegion`.
-   */
-⋮----
-/**
-   * Site ID sent as `x-site-id` during the Node.js WebSocket handshake.
-   * Brazil and Argentina internal accounts now use `stream.bybit.com` without this header.
-   * Keep passing it only if a remaining site still requires `x-site-id`.
-   */
-⋮----
-/**
-   * REST options reused for WebSocket routing.
-   * Regional and site ID values are retained as fallbacks; prefer the matching
-   * top-level `apiRegion` and `siteId` options.
-   */
-⋮----
-/**
-   * Default: false.
-   *
-   * When enabled, any calls to the subscribe method will return a promise.
-   * Note: internally, subscription requests are sent in batches. This may not behave as expected when
-   * subscribing to a large number of topics, especially if you are not yet connected when subscribing.
-   */
-⋮----
-/**
-   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
-   *
-   * Look in the examples folder for a demonstration on using node's createHmac instead.
-   */
-⋮----
-/**
- * WS configuration that's always defined, regardless of user configuration
- * (usually comes from defaults if there's no user-provided values)
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
  */
-export interface WebsocketClientOptions extends WSClientConfigurableOptions {
-  market: APIMarket;
-  pongTimeout: number;
-  pingInterval: number;
-  reconnectTimeout: number;
-  recvWindow: number;
-
-  /**
-   * If true, require a "receipt" that the connection is ready for use (e.g. a specific event type)
-   */
-  requireConnectionReadyConfirmation: boolean;
-  authPrivateConnectionsOnConnect: boolean;
-  authPrivateRequests: boolean;
-  reauthWSAPIOnReconnect: boolean;
-
-  /**
-   * Whether to use native WebSocket ping/pong frames for heartbeats
-   */
-  useNativeHeartbeats: boolean;
+export interface WSSpreadOrderV5 {
+  category: 'combination' | 'spot_leg' | 'future_leg';
+  symbol: string;
+  parentOrderId: string;
+  orderId: string;
+  orderLinkId: string;
+  side: OrderSideV5;
+  orderStatus: OrderStatusV5;
+  cancelType: OrderCancelTypeV5;
+  rejectReason: OrderRejectReasonV5;
+  timeInForce: OrderTimeInForceV5;
+  price: string;
+  qty: string;
+  avgPrice: string;
+  leavesQty: string;
+  leavesValue: string;
+  cumExecQty: string;
+  cumExecValue: string;
+  cumExecFee: string;
+  orderType: OrderTypeV5;
+  isLeverage: string;
+  createdTime: string;
+  updatedTime: string;
+  feeCurrency: string;
+  createType: OrderCreateTypeV5;
+  closedPnl: string;
+  cumFeeDetail?: Record<string, string>; // Cumulative trading fee details instead of cumExecFee and feeCurrency
 }
 ⋮----
+cumFeeDetail?: Record<string, string>; // Cumulative trading fee details instead of cumExecFee and feeCurrency
+⋮----
 /**
-   * If true, require a "receipt" that the connection is ready for use (e.g. a specific event type)
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
+export type WSSpreadOrderEventV5 = WSPrivateTopicEventV5<
+  'spread.order',
+  WSSpreadOrderV5[]
+>;
+⋮----
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
+export interface WSSpreadExecutionV5 {
+  category: 'combination' | 'spot_leg' | 'future_leg';
+  symbol: string;
+  isLeverage: string;
+  orderId: string;
+  orderLinkId: string;
+  side: OrderSideV5;
+  orderPrice: string;
+  orderQty: string;
+  leavesQty: string;
+  createType: OrderCreateTypeV5;
+  orderType: OrderTypeV5;
+  execFee: string;
+  execFeeV2: string;
+  feeCurrency: string; // Trading fee currency
+  parentExecId: string;
+  execId: string;
+  execPrice: string;
+  execQty: string;
+  execPnl: string;
+  execType: ExecTypeV5;
+  execValue: string;
+  execTime: string;
+  isMaker: boolean;
+  feeRate: string;
+  markPrice: string;
+  closedSize: string;
+  seq: number;
+}
+⋮----
+feeCurrency: string; // Trading fee currency
+⋮----
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
+export type WSSpreadExecutionEventV5 = WSPrivateTopicEventV5<
+  'spread.execution',
+  WSSpreadExecutionV5[]
+>;
+⋮----
+export interface WSInsuranceV5 {
+  coin: string;
+  symbols: string;
+  balance: string;
+  updateTime: string;
+}
+⋮----
+export type WSInsuranceEventV5 = WSPublicTopicEventV5<
+  'insurance.USDT' | 'insurance.USDC' | 'insurance.inverse',
+  'snapshot' | 'delta',
+  WSInsuranceV5[]
+>;
+⋮----
+export interface WSPriceLimitV5 {
+  symbol: string;
+  buyLmt: string;
+  sellLmt: string;
+}
+⋮----
+export type WSPriceLimitEventV5 = WSPublicTopicEventV5<
+  string,
+  'snapshot',
+  WSPriceLimitV5
+>;
+⋮----
+export interface WSADLAlertV5 {
+  c: string; // Token of the insurance pool
+  s: string; // Trading pair name
+  b: string; // Balance of the insurance fund. For shared insurance pool, follows T+1 refresh (updated daily at 00:00 UTC)
+  mb: string; // Deprecated: always returns empty string. Previously: Maximum balance of the insurance pool in the last 8 hours
+  i_pr: string; // PnL ratio threshold for triggering contract PnL drawdown ADL
+  pr: string; // Symbol's PnL drawdown ratio in the last 8 hours. Used to determine whether ADL is triggered or stopped
+  adl_tt: string; // Trigger threshold for contract PnL drawdown ADL
+  adl_sr: string; // Stop ratio threshold for contract PnL drawdown ADL
+}
+⋮----
+c: string; // Token of the insurance pool
+s: string; // Trading pair name
+b: string; // Balance of the insurance fund. For shared insurance pool, follows T+1 refresh (updated daily at 00:00 UTC)
+mb: string; // Deprecated: always returns empty string. Previously: Maximum balance of the insurance pool in the last 8 hours
+i_pr: string; // PnL ratio threshold for triggering contract PnL drawdown ADL
+pr: string; // Symbol's PnL drawdown ratio in the last 8 hours. Used to determine whether ADL is triggered or stopped
+adl_tt: string; // Trigger threshold for contract PnL drawdown ADL
+adl_sr: string; // Stop ratio threshold for contract PnL drawdown ADL
+⋮----
+export type WSADLAlertEventV5 = WSPublicTopicEventV5<
+  'adlAlert.USDT' | 'adlAlert.USDC' | 'adlAlert.inverse',
+  'snapshot',
+  WSADLAlertV5[]
+>;
+⋮----
+export type WSSystemStatusEventV5 = WSPublicTopicEventV5<
+  'system.status',
+  'snapshot',
+  SystemStatusItemV5[]
+>;
+⋮----
+/**
+ * RFQ WebSocket Events
+ */
+⋮----
+/**
+ * RFQ Inquiry Channel
+ * Private push for RFQ inquiries sent or received by the user
+ * Topics: rfq.open.rfqs, rfq.site.rfqs
+ */
+export type WSRFQInquiryEventV5 = WSPrivateTopicEventV5<
+  'rfq.open.rfqs' | 'rfq.site.rfqs',
+  RFQItemV5[]
+>;
+⋮----
+/**
+ * RFQ Quote Channel
+ * Private push for quotes sent or received by the user
+ * Topics: rfq.open.quotes, rfq.site.quotes
+ */
+export type WSRFQQuoteEventV5 = WSPrivateTopicEventV5<
+  'rfq.open.quotes' | 'rfq.site.quotes',
+  RFQQuoteItemV5[]
+>;
+⋮----
+/**
+ * RFQ Trade Channel
+ * Private push for block trades executed by the user
+ * Topics: rfq.open.trades, rfq.site.trades
+ */
+export type WSRFQTradeEventV5 = WSPrivateTopicEventV5<
+  'rfq.open.trades' | 'rfq.site.trades',
+  RFQTradeV5[]
+>;
+⋮----
+/**
+ * RFQ Public Trade Channel
+ * Public push for all block trades
+ * Topics: rfq.open.public.trades, rfq.site.public.trades
+ */
+export type WSRFQPublicTradeEventV5 = WSPublicTopicEventV5<
+  'rfq.open.public.trades' | 'rfq.site.public.trades',
+  'snapshot',
+  RFQPublicTradeV5[]
+>;
+
+================
+File: src/websocket-client.ts
+================
+/* eslint-disable @typescript-eslint/no-unused-vars */
+⋮----
+import {
+  MessageEventLike,
+  WSCategoryV5,
+  WSClientConfigurableOptions,
+  WsKey,
+  WsMarket,
+  WsTopic,
+} from './types';
+import {
+  Exact,
+  WSAPIOperation,
+  WsAPIOperationResponseMap,
+  WSAPIRequest,
+  WsAPITopicRequestParamMap,
+  WsAPIWsKeyTopicMap,
+  WsOperation,
+  WsRequestOperationBybit,
+} from './types/websockets/ws-api';
+import {
+  APIID,
+  DefaultLogger,
+  getMaxTopicsPerSubscribeEvent,
+  getNormalisedTopicRequests,
+  getPromiseRefForWSAPIRequest,
+  getTopicsPerWSKey,
+  getWsKeyForTopic,
+  getWsUrl,
+  isPrivateWsTopic,
+  isTopicSubscriptionConfirmation,
+  isTopicSubscriptionSuccess,
+  isWSAPIResponse,
+  isWsPong,
+  neverGuard,
+  WS_AUTH_ON_CONNECT_KEYS,
+  WS_KEY_MAP,
+  WSConnectedResult,
+  WsTopicRequest,
+} from './util';
+import {
+  BaseWebsocketClient,
+  EmittableEvent,
+  MidflightWsRequestEvent,
+} from './util/BaseWSClient';
+import { SignAlgorithm, signMessage } from './util/webCryptoAPI';
+⋮----
+export interface WSAPIRequestFlags {
+  /** If true, will skip auth requirement for WS API connection */
+  authIsOptional?: boolean | undefined;
+}
+⋮----
+/** If true, will skip auth requirement for WS API connection */
+⋮----
+export class WebsocketClient extends BaseWebsocketClient<
+⋮----
+constructor(options?: WSClientConfigurableOptions, logger?: DefaultLogger)
+⋮----
+/**
+   * Request connection of all dependent (public & private) websockets, instead of waiting
+   * for automatic connection by SDK.
+   */
+public connectAll(): Promise<WSConnectedResult | undefined>[]
+⋮----
+/**
+   * Ensures the WS API connection is active and ready.
+   *
+   * You do not need to call this, but if you call this before making any WS API requests,
+   * it can accelerate the first request (by preparing the connection in advance).
+   */
+public connectWSAPI(): Promise<unknown>
+⋮----
+/** This call automatically ensures the connection is active AND authenticated before resolving */
+⋮----
+public connectPublic(): Promise<WSConnectedResult | undefined>[]
+⋮----
+public connectPrivate(): Promise<WSConnectedResult | undefined>
+⋮----
+/**
+   * Subscribe to V5 topics & track/persist them.
+   *
+   * Returns an array of promises; use Promise.all(...) to await them.
+   * If a connection must be opened, its promise resolves on connection, before
+   * authentication or subscription confirmation. Requests queued during connection
+   * or authentication resolve immediately, without waiting for confirmation.
+   * On an already connected (and, for private topics, authenticated) connection,
+   * promises resolve after sending, or after all requested batches are confirmed
+   * if promiseSubscribeRequests is enabled. Already tracked topics are skipped.
+   * Register a 'response' listener before subscribing and use
+   * isTopicSubscriptionSuccess to detect server confirmation; handle 'exception'
+   * events for errors. Enabling promiseSubscribeRequests does not change queue timing.
+   *
+   * @param wsTopics - topic or list of topics
+   * @param category - the API category this topic is for (e.g. "linear", or "event" for Event Contract public topics).
+   * The value is only important when connecting to public topics and will be ignored for private topics.
+   * @param isPrivateTopic - optional - the library will try to detect private topics, you can use this
+   * to mark a topic as private (if the topic isn't recognised yet)
+   */
+public subscribeV5(
+    wsTopics: WsTopic[] | WsTopic,
+    category: WSCategoryV5,
+    isPrivateTopic?: boolean,
+  ): Promise<unknown>[]
+⋮----
+// Sort into per-WsKey batches, in case there is a mix of topics here
+⋮----
+// Prevent duplicate requests to the same topic
+⋮----
+// Batch sub topics per ws key
+⋮----
+// Return promise to resolve midflight WS request (only works if already connected before request)
+⋮----
+/**
+   * Unsubscribe from V5 topics & remove them from memory. They won't be re-subscribed to if the
+   * connection reconnects.
+   *
+   * @param wsTopics - topic or list of topics
+   * @param category - the API category this topic is for (e.g. "linear", or "event" for Event Contract public topics). The value is only
+   * important when connecting to public topics and will be ignored for private topics.
+   * @param isPrivateTopic - optional - the library will try to detect private topics, you can
+   * use this to mark a topic as private (if the topic isn't recognised yet)
+   */
+public unsubscribeV5(
+    wsTopics: WsTopic[] | WsTopic,
+    category: WSCategoryV5,
+    isPrivateTopic?: boolean,
+  ): Promise<unknown>[]
+⋮----
+// Sort into per-WsKey batches, in case there is a mix of topics here
+⋮----
+// Batch sub topics per ws key
+⋮----
+// Return promise to resolve midflight WS request (only works if already connected before request)
+⋮----
+/**
+   * Note: subscribeV5() might be simpler to use. The end result is the same.
+   *
+   * Request subscription to one or more topics. Pass topics as either an array of strings,
+   * or array of objects (if the topic has parameters).
+   *
+   * Objects should be formatted as {topic: string, params: object, category: WSCategoryV5}.
+   *
+   * - Subscriptions are automatically routed to the correct websocket connection.
+   * - Authentication/connection is automatic.
+   * - Resubscribe after network issues is automatic.
+   *
+   * Call `unsubscribe(topics)` to remove topics
+   *
+   * Returns void, including when promiseSubscribeRequests is enabled; awaiting
+   * subscribe() does not wait for connection, authentication or confirmation.
+   * Register a 'response' listener before subscribing and use
+   * isTopicSubscriptionSuccess to detect server confirmation; handle 'exception'
+   * events for errors. For promises, use subscribeV5() and see its timing notes.
+   */
+public subscribe(
+    requests:
+      | (WsTopicRequest<WsTopic> | WsTopic)
+      | (WsTopicRequest<WsTopic> | WsTopic)[],
+    requestedWsKey?: WsKey,
+  )
+⋮----
+// Batch sub topics per ws key
+⋮----
+/**
+   * Note: unsubscribe() might be simpler to use. The end result is the same.
+   * Unsubscribe from one or more topics. Similar to subscribe() but in reverse.
+   *
+   * - Requests are automatically routed to the correct websocket connection.
+   * - These topics will be removed from the topic cache, so they won't be subscribed to again.
+   */
+public unsubscribe(
+    requests:
+      | (WsTopicRequest<WsTopic> | WsTopic)
+      | (WsTopicRequest<WsTopic> | WsTopic)[],
+    wsKey?: WsKey,
+  )
+⋮----
+// Batch sub topics per ws key
+⋮----
+/**
+   *
+   *
+   *
+   * WS API Methods - similar to the REST API, but via WebSockets
+   * https://bybit-exchange.github.io/docs/v5/websocket/trade/guideline
+   *
+   *
+   *
    */
 ⋮----
 /**
-   * Whether to use native WebSocket ping/pong frames for heartbeats
+   * Send a Websocket API command/request on a connection. Returns a promise that resolves on reply.
+   *
+   * WS API Documentation for list of operations and parameters:
+   * https://bybit-exchange.github.io/docs/v5/websocket/trade/guideline
+   *
+   * Returned promise is rejected if:
+   * - an exception is detected in the reply, OR
+   * - the connection disconnects for any reason (even if automatic reconnect will happen).
+   *
+   * Authentication is automatic. If you didn't request authentication yourself, there might
+   * be a small delay after your first request, while the SDK automatically authenticates.
+   *
+   * @param wsKey - The connection this event is for. Currently only "v5PrivateTrade" is supported
+   * for Bybit, since that is the dedicated WS API connection.
+   * @param operation - The command being sent, e.g. "order.create" to submit a new order.
+   * @param params - Any request parameters for the command. E.g. `OrderParamsV5` to submit a new
+   * order. Only send parameters for the request body. Everything else is automatically handled.
+   * @returns Promise - tries to resolve with async WS API response. Rejects if disconnected or exception is seen in async WS API response
    */
 ⋮----
-export type WsEventInternalSrc = 'event' | 'function' | 'frame';
+// This overload allows the caller to omit the 3rd param, if it isn't required
+sendWSAPIRequest<
+    TWSKey extends keyof WsAPIWsKeyTopicMap,
+    TWSOperation extends WsAPIWsKeyTopicMap[TWSKey],
+    TWSParams extends Exact<WsAPITopicRequestParamMap[TWSOperation]>,
+  >(
+    wsKey: TWSKey,
+    operation: TWSOperation,
+    params?: TWSParams extends void | never ? undefined : TWSParams,
+    requestFlags?: WSAPIRequestFlags,
+  ): Promise<WsAPIOperationResponseMap[TWSOperation]>;
+⋮----
+// These overloads give stricter types than mapped generics, since generic constraints
+// do not trigger excess property checks
+// Without these overloads, TypeScript won't complain if you include an
+// unexpected property with your request (if it doesn't clash with an existing property)
+sendWSAPIRequest<TWSOperation extends WSAPIOperation = 'order.create'>(
+    wsKey: typeof WS_KEY_MAP.v5PrivateTrade,
+    operation: TWSOperation,
+    params: WsAPITopicRequestParamMap[TWSOperation],
+    requestFlags?: WSAPIRequestFlags,
+  ): Promise<WsAPIOperationResponseMap[TWSOperation]>;
+⋮----
+sendWSAPIRequest<TWSOperation extends WSAPIOperation = 'order.amend'>(
+    wsKey: typeof WS_KEY_MAP.v5PrivateTrade,
+    operation: TWSOperation,
+    params: WsAPITopicRequestParamMap[TWSOperation],
+    requestFlags?: WSAPIRequestFlags,
+  ): Promise<WsAPIOperationResponseMap[TWSOperation]>;
+⋮----
+sendWSAPIRequest<TWSOperation extends WSAPIOperation = 'order.cancel'>(
+    wsKey: typeof WS_KEY_MAP.v5PrivateTrade,
+    operation: TWSOperation,
+    params: WsAPITopicRequestParamMap[TWSOperation],
+    requestFlags?: WSAPIRequestFlags,
+  ): Promise<WsAPIOperationResponseMap[TWSOperation]>;
+⋮----
+async sendWSAPIRequest<
+    TWSKey extends keyof WsAPIWsKeyTopicMap,
+    TWSOperation extends WsAPIWsKeyTopicMap[TWSKey],
+    TWSParams extends Exact<WsAPITopicRequestParamMap[TWSOperation]>,
+    TWSAPIResponse extends
+      WsAPIOperationResponseMap[TWSOperation] = WsAPIOperationResponseMap[TWSOperation],
+  >(
+    wsKey: WsKey = WS_KEY_MAP.v5PrivateTrade,
+    operation: TWSOperation,
+    params: TWSParams,
+    requestFlags?: WSAPIRequestFlags,
+  ): Promise<WsAPIOperationResponseMap[TWSOperation]>
+⋮----
+// Some commands don't require authentication.
+⋮----
+// Sign, if needed
+⋮----
+// Store deferred promise, resolved within the "resolveEmittableEvents" method while parsing incoming events
+⋮----
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+⋮----
+// Enrich returned promise with request context for easier debugging
+⋮----
+// throw e;
+⋮----
+// Send event
+⋮----
+// Return deferred promise, so caller can await this call
+⋮----
+/**
+   *
+   *
+   * Internal methods - not intended for public use
+   *
+   *
+   */
+⋮----
+/**
+   * Note: implementing this method will wipe the WsStore state for this WsKey, once this method returns
+   */
+protected isCustomReconnectionNeeded(): boolean
+⋮----
+protected async triggerCustomReconnectionWorkflow(): Promise<void>
+⋮----
+/**
+   * @returns The WS URL to connect to for this WS key
+   */
+protected async getWsUrl(wsKey: WsKey): Promise<string>
+⋮----
+// If auth is needed for this wsKey URL, this returns a suffix
+⋮----
+/**
+   * Return params required to make authorized request
+   */
+private async getWsAuthURLSuffix(): Promise<string>
+⋮----
+private async signMessage(
+    paramsStr: string,
+    secret: string,
+    method?: 'hex' | 'base64',
+    algorithm: SignAlgorithm = 'SHA-256',
+  ): Promise<string>
+⋮----
+protected async getWsAuthRequestEvent(
+    wsKey: WsKey,
+  ): Promise<WsRequestOperationBybit<string>>
+⋮----
+private async getWsAuthSignature(
+    wsKey: WsKey,
+  ): Promise<{ expiresAt: number; signature: string }>
+⋮----
+undefined, // Let the function automatically determine encoding based on key type
+⋮----
+private async signWSAPIRequest<TRequestParams = object>(
+    requestEvent: WSAPIRequest<TRequestParams>,
+  ): Promise<WSAPIRequest<TRequestParams>>
+⋮----
+// Not needed for Bybit. Auth happens only on connection open, automatically.
+⋮----
+protected sendPingEvent(wsKey: WsKey)
+⋮----
+protected sendPongEvent(wsKey: WsKey)
+⋮----
+/** Force subscription requests to be sent in smaller batches, if a number is returned */
+protected getMaxTopicsPerSubscribeEvent(wsKey: WsKey): number | null
+⋮----
+protected authPrivateConnectionsOnConnect(_wsKey: WsKey): boolean
+⋮----
+/**
+   * @returns one or more correctly structured request events for performing a operations over WS. This can vary per exchange spec.
+   */
+protected async getWsRequestEvents(
+    market: WsMarket,
+    operation: WsOperation,
+    requests: WsTopicRequest<WsTopic>[],
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
+    _wsKey: WsKey,
+  ): Promise<MidflightWsRequestEvent<WsRequestOperationBybit<WsTopic>>[]>
+⋮----
+// eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
+⋮----
+// Previously used to track topics in a request. Keeping this for subscribe/unsubscribe requests, no need for incremental values
+⋮----
+protected getPrivateWSKeys(): WsKey[]
+⋮----
+protected isAuthOnConnectWsKey(wsKey: WsKey): boolean
+⋮----
+/**
+   * Determines if a topic is for a private channel, using a hardcoded list of strings
+   */
+protected isPrivateTopicRequest(request: WsTopicRequest<WsTopic>): boolean
+⋮----
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+protected isWsPing(msg: any): boolean
+⋮----
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+protected isWsPong(msg: any): boolean
+⋮----
+// public ws connections
+⋮----
+// private ws connections
+⋮----
+/**
+   * Abstraction called to sort ws events into emittable event types (response to a request, data update, etc)
+   */
+protected resolveEmittableEvents(
+    wsKey: WsKey,
+    event: MessageEventLike,
+  ): EmittableEvent[]
+⋮----
+// this.logger.trace('resolveEmittableEvents', {
+//   ...WS_LOGGER_CATEGORY,
+//   wsKey,
+//   parsed: JSON.stringify(parsed),
+// });
+⋮----
+// Only applies to the V5 WS topics
+⋮----
+// WS API response
+⋮----
+// eslint-disable-next-line max-len
+⋮----
+// WS API Exception
+⋮----
+// WS API Success
+⋮----
+// Messages for a subscribed topic all include the "topic" property
+⋮----
+// Messages that are a "reply" to a request/command (e.g. subscribe to these topics) typically include the "op" property
+⋮----
+// Failed request
+⋮----
+// These are r  equest/reply pattern events (e.g. after subscribing to topics or authenticating)
+⋮----
+// Request/reply pattern for authentication success
+⋮----
+// In case of catastrophic failure, fallback to noisy emit update
 
 ================
 File: examples/Rest/rest-v5-custom-url.ts
@@ -16150,6 +15966,294 @@ export interface CorporateActionV5 {
     }[];
   };
 }
+
+================
+File: src/types/websockets/ws-general.ts
+================
+import { AxiosRequestConfig } from 'axios';
+import type { ClientRequestArgs } from 'http';
+import WebSocket from 'isomorphic-ws';
+⋮----
+import { APIRegion, RestClientOptions, WS_KEY_MAP } from '../../util';
+⋮----
+/** For spot markets, spotV3 is recommended */
+export type APIMarket = 'v5';
+⋮----
+// Same as inverse futures
+export type WsPublicInverseTopic =
+  | 'orderBookL2_25'
+  | 'orderBookL2_200'
+  | 'trade'
+  | 'insurance'
+  | 'instrument_info'
+  | 'klineV2';
+⋮----
+export type WsPublicUSDTPerpTopic =
+  | 'orderBookL2_25'
+  | 'orderBookL2_200'
+  | 'trade'
+  | 'insurance'
+  | 'instrument_info'
+  | 'kline';
+⋮----
+export type WsPublicSpotV1Topic =
+  | 'trade'
+  | 'realtimes'
+  | 'kline'
+  | 'depth'
+  | 'mergedDepth'
+  | 'diffDepth';
+⋮----
+export type WsPublicSpotV2Topic =
+  | 'depth'
+  | 'kline'
+  | 'trade'
+  | 'bookTicker'
+  | 'realtimes';
+⋮----
+export type WsPublicTopics =
+  | WsPublicInverseTopic
+  | WsPublicUSDTPerpTopic
+  | WsPublicSpotV1Topic
+  | WsPublicSpotV2Topic
+  | string;
+⋮----
+// Same as inverse futures
+export type WsPrivateInverseTopic =
+  | 'position'
+  | 'execution'
+  | 'order'
+  | 'stop_order';
+⋮----
+export type WsPrivateUSDTPerpTopic =
+  | 'position'
+  | 'execution'
+  | 'order'
+  | 'stop_order'
+  | 'wallet';
+⋮----
+export type WsPrivateSpotTopic =
+  | 'outboundAccountInfo'
+  | 'executionReport'
+  | 'ticketInfo';
+⋮----
+export type WsPrivateTopic =
+  | WsPrivateInverseTopic
+  | WsPrivateUSDTPerpTopic
+  | WsPrivateSpotTopic
+  | string;
+⋮----
+export type WsTopic = WsPublicTopics | WsPrivateTopic;
+⋮----
+/** This is used to differentiate between each of the available websocket streams (as bybit has multiple websockets) */
+export type WsKey = (typeof WS_KEY_MAP)[keyof typeof WS_KEY_MAP];
+export type WsMarket = 'all';
+⋮----
+export interface WSClientConfigurableOptions {
+  /** Your API key */
+  key?: string;
+
+  /** Your API secret */
+  secret?: string;
+
+  /**
+   * Set to `true` to connect to Bybit's testnet environment.
+   *
+   * Notes:
+   *
+   * - If demo trading, `testnet` should be set to false!
+   * - If testing a strategy, use demo trading instead. Testnet market data is very different from real market conditions.
+   */
+  testnet?: boolean;
+
+  /**
+   * Set to `true` to connect to Bybit's V5 demo trading: https://bybit-exchange.github.io/docs/v5/demo
+   *
+   * Only the "V5" "market" is supported here.
+   */
+  demoTrading?: boolean;
+
+  /**
+   * The API group this client should connect to. The V5 market is currently used by default.
+   *
+   * Only the "V5" "market" is supported here.
+   */
+  market?: APIMarket;
+
+  /** Define a recv window when preparing a private websocket signature. This is in milliseconds, so 5000 == 5 seconds */
+  recvWindow?: number;
+
+  /** How often to check if the connection is alive */
+  pingInterval?: number;
+
+  /** How long to wait for a pong (heartbeat reply) before assuming the connection is dead */
+  pongTimeout?: number;
+
+  /** Delay in milliseconds before respawning the connection */
+  reconnectTimeout?: number;
+
+  /**
+   * Select WebSocket routing with the same region values as REST. Uses a
+   * dedicated mainnet stream when Bybit documents one for that region.
+   * Top-level `apiRegion` takes precedence over `restOptions.apiRegion`.
+   */
+  apiRegion?: APIRegion;
+
+  /**
+   * Site ID sent as `x-site-id` during the Node.js WebSocket handshake.
+   * Brazil and Argentina internal accounts now use `stream.bybit.com` without this header.
+   * Keep passing it only if a remaining site still requires `x-site-id`.
+   */
+  siteId?: string;
+
+  /**
+   * REST options reused for WebSocket routing.
+   * Regional and site ID values are retained as fallbacks; prefer the matching
+   * top-level `apiRegion` and `siteId` options.
+   */
+  restOptions?: RestClientOptions;
+  requestOptions?: AxiosRequestConfig;
+
+  wsOptions?: {
+    protocols?: string[];
+    agent?: any;
+  } & (
+    | Omit<Partial<WebSocket.ClientOptions>, 'agent'>
+    | Omit<Partial<ClientRequestArgs>, 'agent'>
+  );
+
+  wsUrl?: string;
+
+  /**
+   * Default: false.
+   *
+   * When enabled, subscribeV5() promises wait for server confirmation of all
+   * requested batches only if already connected (and authenticated for private topics).
+   * Otherwise, they resolve on connection when opening a new connection, or
+   * immediately when queued during connection/authentication, before confirmation.
+   * When disabled, requests on a ready connection resolve after sending.
+   * subscribeV5() returns an array of promises; await Promise.all(...) to await them.
+   * subscribe() always returns void, regardless of this option.
+   * For confirmation in all connection states, register a 'response' listener
+   * before subscribing and use isTopicSubscriptionSuccess; handle 'exception' events
+   * for errors. This option does not change connection/authentication queue timing.
+   */
+  promiseSubscribeRequests?: boolean;
+
+  /**
+   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
+   *
+   * Look in the examples folder for a demonstration on using node's createHmac instead.
+   */
+  customSignMessageFn?: (message: string, secret: string) => Promise<string>;
+}
+⋮----
+/** Your API key */
+⋮----
+/** Your API secret */
+⋮----
+/**
+   * Set to `true` to connect to Bybit's testnet environment.
+   *
+   * Notes:
+   *
+   * - If demo trading, `testnet` should be set to false!
+   * - If testing a strategy, use demo trading instead. Testnet market data is very different from real market conditions.
+   */
+⋮----
+/**
+   * Set to `true` to connect to Bybit's V5 demo trading: https://bybit-exchange.github.io/docs/v5/demo
+   *
+   * Only the "V5" "market" is supported here.
+   */
+⋮----
+/**
+   * The API group this client should connect to. The V5 market is currently used by default.
+   *
+   * Only the "V5" "market" is supported here.
+   */
+⋮----
+/** Define a recv window when preparing a private websocket signature. This is in milliseconds, so 5000 == 5 seconds */
+⋮----
+/** How often to check if the connection is alive */
+⋮----
+/** How long to wait for a pong (heartbeat reply) before assuming the connection is dead */
+⋮----
+/** Delay in milliseconds before respawning the connection */
+⋮----
+/**
+   * Select WebSocket routing with the same region values as REST. Uses a
+   * dedicated mainnet stream when Bybit documents one for that region.
+   * Top-level `apiRegion` takes precedence over `restOptions.apiRegion`.
+   */
+⋮----
+/**
+   * Site ID sent as `x-site-id` during the Node.js WebSocket handshake.
+   * Brazil and Argentina internal accounts now use `stream.bybit.com` without this header.
+   * Keep passing it only if a remaining site still requires `x-site-id`.
+   */
+⋮----
+/**
+   * REST options reused for WebSocket routing.
+   * Regional and site ID values are retained as fallbacks; prefer the matching
+   * top-level `apiRegion` and `siteId` options.
+   */
+⋮----
+/**
+   * Default: false.
+   *
+   * When enabled, subscribeV5() promises wait for server confirmation of all
+   * requested batches only if already connected (and authenticated for private topics).
+   * Otherwise, they resolve on connection when opening a new connection, or
+   * immediately when queued during connection/authentication, before confirmation.
+   * When disabled, requests on a ready connection resolve after sending.
+   * subscribeV5() returns an array of promises; await Promise.all(...) to await them.
+   * subscribe() always returns void, regardless of this option.
+   * For confirmation in all connection states, register a 'response' listener
+   * before subscribing and use isTopicSubscriptionSuccess; handle 'exception' events
+   * for errors. This option does not change connection/authentication queue timing.
+   */
+⋮----
+/**
+   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
+   *
+   * Look in the examples folder for a demonstration on using node's createHmac instead.
+   */
+⋮----
+/**
+ * WS configuration that's always defined, regardless of user configuration
+ * (usually comes from defaults if there's no user-provided values)
+ */
+export interface WebsocketClientOptions extends WSClientConfigurableOptions {
+  market: APIMarket;
+  pongTimeout: number;
+  pingInterval: number;
+  reconnectTimeout: number;
+  recvWindow: number;
+
+  /**
+   * If true, require a "receipt" that the connection is ready for use (e.g. a specific event type)
+   */
+  requireConnectionReadyConfirmation: boolean;
+  authPrivateConnectionsOnConnect: boolean;
+  authPrivateRequests: boolean;
+  reauthWSAPIOnReconnect: boolean;
+
+  /**
+   * Whether to use native WebSocket ping/pong frames for heartbeats
+   */
+  useNativeHeartbeats: boolean;
+}
+⋮----
+/**
+   * If true, require a "receipt" that the connection is ready for use (e.g. a specific event type)
+   */
+⋮----
+/**
+   * Whether to use native WebSocket ping/pong frames for heartbeats
+   */
+⋮----
+export type WsEventInternalSrc = 'event' | 'function' | 'frame';
 
 ================
 File: src/types/shared-v5.ts
@@ -19318,6 +19422,7 @@ createDemoAccount(): Promise<APIResponseV3<{ subMemberId: string }>>
 ⋮----
 /**
    * Get Spread Instruments Info
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
 getSpreadInstrumentsInfo(params?: GetSpreadInstrumentsInfoParamsV5): Promise<
     APIResponseV3WithTime<{
@@ -19328,6 +19433,7 @@ getSpreadInstrumentsInfo(params?: GetSpreadInstrumentsInfoParamsV5): Promise<
 ⋮----
 /**
    * Get Spread Orderbook
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
 getSpreadOrderbook(params: {
     symbol: string;
@@ -19336,6 +19442,7 @@ getSpreadOrderbook(params: {
 ⋮----
 /**
    * Get Spread Tickers
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
 getSpreadTickers(params: { symbol: string }): Promise<
     APIResponseV3WithTime<{
@@ -19345,6 +19452,7 @@ getSpreadTickers(params: { symbol: string }): Promise<
 ⋮----
 /**
    * Get Spread Public Recent Trades
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
 getSpreadRecentTrades(params: { symbol: string; limit?: number }): Promise<
     APIResponseV3WithTime<{
@@ -19355,6 +19463,7 @@ getSpreadRecentTrades(params: { symbol: string; limit?: number }): Promise<
 /**
    * Get Spread Max Qty
    * Max order quantity (available balance) for a spread order at a given side and price.
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
 getSpreadMaxQty(
     params: GetSpreadMaxQtyParamsV5,
@@ -19362,6 +19471,7 @@ getSpreadMaxQty(
 ⋮----
 /**
    * Create Spread Order
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
 submitSpreadOrder(params: SubmitSpreadOrderParamsV5): Promise<
     APIResponseV3WithTime<{
@@ -19373,6 +19483,7 @@ submitSpreadOrder(params: SubmitSpreadOrderParamsV5): Promise<
 /**
    * Amend Spread Order
    * You can only modify unfilled or partially filled orders.
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
 amendSpreadOrder(params: AmendSpreadOrderParamsV5): Promise<
     APIResponseV3WithTime<{
@@ -19383,6 +19494,7 @@ amendSpreadOrder(params: AmendSpreadOrderParamsV5): Promise<
 ⋮----
 /**
    * Cancel Spread Order
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
 cancelSpreadOrder(params: {
     orderId?: string;
@@ -19399,6 +19511,7 @@ cancelSpreadOrder(params: {
    *
    * When a symbol is specified, all orders for that symbol will be canceled regardless of the cancelAll field.
    * When symbol is not specified and cancelAll=true, all orders, regardless of the symbol, will be canceled.
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
 cancelAllSpreadOrders(params?: {
     symbol?: string;
@@ -19416,6 +19529,7 @@ cancelAllSpreadOrders(params?: {
 /**
    * Get Spread Open Orders
    * Query unfilled or partially filled orders in real-time.
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
 getSpreadOpenOrders(params?: GetSpreadOpenOrdersParamsV5): Promise<
     APIResponseV3WithTime<{
@@ -19436,6 +19550,7 @@ getSpreadOpenOrders(params?: GetSpreadOpenOrdersParamsV5): Promise<
    *   Undocumented in the endpoint parameter table; confirmed by Bybit's API announcement.
    * @see https://t.me/Bybit_API_Announcements/464
    * @see https://t.me/Bybit_API_Announcements/468
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
 getSpreadOrderHistory(params?: GetSpreadOrderHistoryParamsV5): Promise<
     APIResponseV3WithTime<{
@@ -19450,6 +19565,7 @@ getSpreadOrderHistory(params?: GetSpreadOrderHistoryParamsV5): Promise<
    * Note:
    * - In self-trade cases, both the maker and taker single-leg trades will be returned in the same request
    * - Single leg executions can also be found with "execType"=FutureSpread via Get Trade History
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
 getSpreadTradeHistory(params?: GetSpreadTradeHistoryParamsV5): Promise<
     APIResponseV3WithTime<{
@@ -23273,7 +23389,7 @@ getPwmFundTransferRecords(
    */
 getCardList(
     params?: GetCardListParamsV5,
-): Promise<APIResponseV3WithTime<CardListResultV5 | null>>
+  ): Promise<APIResponseV3WithTime<CardListResultV5 | null>>
 ⋮----
 /**
    * Get system limits, user-configured limits and current usage for a card.
@@ -23282,14 +23398,14 @@ getCardList(
    */
 getCardLimit(
     params: GetCardLimitParamsV5,
-): Promise<APIResponseV3WithTime<CardLimitResultV5 | null>>
+  ): Promise<APIResponseV3WithTime<CardLimitResultV5 | null>>
 ⋮----
 /**
    * Bybit Card — query card transaction / asset history (filter by status, card digits, merchant, time, type, …).
    */
 queryCardAssetRecords(
     params?: QueryCardAssetRecordsParamsV5,
-): Promise<APIResponseV3WithTime<CardAssetRecordsResultV5>>
+  ): Promise<APIResponseV3WithTime<CardAssetRecordsResultV5>>
 ⋮----
 /**
    * Bybit Card — point balance (available, pending, account status, …).
@@ -23973,7 +24089,9 @@ File: README.md
 > [!TIP]
 > Upcoming change: As part of the [Siebly.io](https://siebly.io/) brand, this SDK is now hosted under our [Siebly.io GitHub organisation](https://github.com/sieblyio). The migration is seamless and requires no user changes.
 
-Professional Node.js, JavaScript & TypeScript SDK for the Bybit REST APIs, WebSocket APIs & WebSocket Events:
+Professional Node.js, JavaScript & TypeScript SDK for the Bybit REST APIs, WebSocket APIs & WebSocket Events.
+
+Take a look at our dedicated [Bybit API quickstart guides for major frameworks and JavaScript runtimes](#frameworks--quickstart-guides).
 
 - Complete integration with all Bybit REST APIs & WebSockets, including the WebSocket API.
 - Actively maintained with a modern, promise-driven interface.
@@ -24019,6 +24137,7 @@ Professional Node.js, JavaScript & TypeScript SDK for the Bybit REST APIs, WebSo
 ## Overview
 
 - [Installation](#installation)
+  - [Frameworks & Quickstart Guides](#frameworks--quickstart-guides)
 - [Issues & Discussion](#issues--discussion)
 - [Related Projects](#related-projects)
 - [Documentation](#documentation)
@@ -24064,6 +24183,20 @@ Professional Node.js, JavaScript & TypeScript SDK for the Bybit REST APIs, WebSo
 
 `npm install --save bybit-api`
 
+### Frameworks & Quickstart Guides
+
+Our complete Bybit SDK supports all the major JavaScript runtimes. For maximum convenience, we've included guides to quickly get you started with the most popular runtimes. If you're not sure how to use this SDK with a runtime or framework not listed here, feel free to [open an issue on GitHub](https://github.com/sieblyio/bybit-api/issues).
+
+| Runtime                    | Details                                                                                                                                                                                                                                                                                                                                                                                              |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backend (trading bots)     | Using [Node.js and JavaScript](https://sieblyio.github.io/docs/bybit/environments/node.html), [Node.js and TypeScript](https://sieblyio.github.io/docs/bybit/environments/typescript.html), [Bun](https://sieblyio.github.io/docs/bybit/environments/bun.html), or [Deno](https://sieblyio.github.io/docs/bybit/environments/deno.html). This is the recommendation for algorithmic trading systems. |
+| Frontend / Web Development | Using [React with Vite](https://sieblyio.github.io/docs/bybit/environments/react.html) or [Vite with plain JavaScript](https://sieblyio.github.io/docs/bybit/environments/vite.html). Display REST and WebSocket prices in the browser.                                                                                                                                                              |
+| Next.js App Router         | Using the [Next.js App Router](https://sieblyio.github.io/docs/bybit/environments/next.html) to serve the price from a Route Handler running on Node.js.                                                                                                                                                                                                                                             |
+| Mobile (iOS & Android)     | Using [React Native with Expo for iOS and Android](https://sieblyio.github.io/docs/bybit/environments/expo.html). The example guides you to display the current BTCUSDT price from Bybit and stream updates over WebSockets.                                                                                                                                                                         |
+| Cloudflare Workers         | [Cloudflare Workers](https://sieblyio.github.io/docs/bybit/environments/cloudflare-workers.html). Return a public price from a Worker, with a separate example for authenticated orders.                                                                                                                                                                                                             |
+
+Refer to [runtime compatibility](https://sieblyio.github.io/docs/bybit/compatibility.html) for a complete list of runtimes that we've actively tested, including setup guides.
+
 ## Issues & Discussion
 
 - Issues? Check the [issues tab](https://github.com/sieblyio/bybit-api/issues).
@@ -24096,9 +24229,11 @@ Check out our JavaScript/TypeScript/Node.js SDKs & Projects:
 
 ## Documentation
 
+The [Bybit SDK documentation](https://sieblyio.github.io/docs/bybit/) covers installation, client setup, public market data, authenticated trading, and WebSocket subscriptions.
+
 Most methods accept JS objects. These can be populated using parameters specified by Bybit's API documentation, or check the type definition in each class within the github repository (see table below for convenient links to each class). TypeScript is definitely recommended, but not required.
 
-- [Bybit API Docs](https://bybit-exchange.github.io/docs/v5/intro)
+- [Bybit exchange API reference](https://bybit-exchange.github.io/docs/v5/intro)
 - [REST Endpoint Function List](./docs/endpointFunctionList.md)
 - [TSDoc Documentation (generated using typedoc via npm module)](https://tsdocs.dev/docs/bybit-api)
 
@@ -24254,9 +24389,13 @@ client
 
 ## WebSockets
 
+Spread Trading APIs (REST `/v5/spread/*`, WS `/v5/public/spread`, `spread.order`, `spread.execution`) go offline on **1 Dec 2026**; the SDK methods and types are deprecated. See the [Bybit announcement](https://t.me/Bybit_API_Announcements/478).
+
 The WebsocketClient will automatically use the latest V5 WebSocket endpoints by default. To use a different endpoint, use the `market` parameter. Except for the WebSocket API - this can be accessed without any special configuration.
 
 ## WebSocket Subscriptions - Consuming events
+
+`subscribeV5()` returns an array of promises, but they don't confirm the subscription: if the call opens a new connection, they resolve once the socket connects, before authentication and before the server confirms the topics. To know a subscription is active, listen for `'response'` events and check `isTopicSubscriptionSuccess(data)`, and handle `'exception'` events. See the [private WebSocket example](./examples/Websocket/Private/ws-private-v5.ts).
 
 Here's a minimal example for using the websocket client. For more complete examples, look into the ws-\* examples in the [examples](./examples/) folder in the repo on GitHub.
 
@@ -24756,7 +24895,7 @@ File: package.json
 ================
 {
   "name": "bybit-api",
-  "version": "4.8.7",
+  "version": "4.8.8",
   "description": "Complete & robust Node.js SDK for Bybit's REST APIs and WebSockets, with TypeScript & strong end to end tests.",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
