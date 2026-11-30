@@ -25,6 +25,8 @@
 
 Professional Node.js, JavaScript & TypeScript SDK for the Bybit REST APIs, WebSocket APIs & WebSocket Events.
 
+bybit-api is the community Node.js SDK linked from [Bybit's API documentation](https://bybit-exchange.github.io/docs/v5/intro), and the Node.js examples in those docs use it.
+
 Take a look at our dedicated [Bybit API quickstart guides for major frameworks and JavaScript runtimes](#frameworks--quickstart-guides).
 
 - Complete integration with all Bybit REST APIs & WebSockets, including the WebSocket API.
