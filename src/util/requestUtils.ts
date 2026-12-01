@@ -31,7 +31,34 @@ export interface RestCallOptions {
   serialiserArrayFormat?: 'comma' | 'repeat';
 }
 
+export interface CustomFetchRequestInit {
+  method: string;
+  headers: Record<string, string>;
+  body?: string;
+  signal?: AbortSignal;
+}
+
+export interface CustomFetchResponse {
+  status: number;
+  statusText: string;
+  headers: { forEach(callback: (value: string, key: string) => void): void };
+  text(): Promise<string>;
+}
+
+export type CustomFetch = (
+  url: string,
+  init: CustomFetchRequestInit,
+) => Promise<CustomFetchResponse>;
+
 export interface RestClientOptions {
+  /**
+   * Optional fetch-compatible transport instead of axios. Pass native fetch or a wrapper
+   * (e.g. a Workers fetcher adding an AbortSignal or cache: 'no-store'). Default: axios.
+   * Axios-only settings (networkOptions, adapters, agents, interceptors) are ignored,
+   * except timeout, which uses AbortSignal.timeout() when available.
+   */
+  customFetch?: CustomFetch;
+
   /** Your API key */
   key?: string;
 

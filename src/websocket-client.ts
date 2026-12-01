@@ -55,10 +55,17 @@ export interface WSAPIRequestFlags {
   authIsOptional?: boolean | undefined;
 }
 
-export class WebsocketClient extends BaseWebsocketClient<
+export class WebsocketClient<TUpdate = any> extends BaseWebsocketClient<
   WsKey,
   WsRequestOperationBybit<WsTopic>
 > {
+  /** Opt in to a topic-discriminated update union; existing listeners default to any. */
+  declare on: ((
+    event: 'update',
+    listener: (event: TUpdate & { wsKey: WsKey }) => void,
+  ) => this) &
+    BaseWebsocketClient<WsKey, WsRequestOperationBybit<WsTopic>>['on'];
+
   constructor(options?: WSClientConfigurableOptions, logger?: DefaultLogger) {
     super({ ...options, wsLoggerCategory: WS_LOGGER_CATEGORY_ID }, logger);
   }
@@ -358,9 +365,8 @@ export class WebsocketClient extends BaseWebsocketClient<
    * op, reqId, wsKey and request (the submitted request); they are not Error instances.
    * Connection loss after sending rejects with an Error, even if reconnect will happen.
    *
-   * Known limitation: a request waiting for connection/authentication can remain pending
-   * after rejected authentication or an intentional close()/closeAll(). The exception
-   * event reports auth failures; applications should apply their own timeout/cancellation.
+   * Connection/authentication failures and close()/closeAll() reject waiting requests
+   * with an Error. Authentication errors include the raw reply in error.response.
    *
    * @see https://github.com/sieblyio/bybit-api/blob/master/examples/Websocket/WS-API/ws-api-raw-promises.ts
    *
@@ -437,7 +443,10 @@ export class WebsocketClient extends BaseWebsocketClient<
     }
 
     this.logger.trace(`sendWSAPIRequest(): assert "${wsKey}" is connected`);
-    await this.assertIsConnected(wsKey);
+    const connection = this.assertIsConnected(wsKey);
+    const attempt = this.getConnectionAttempt(wsKey);
+    await connection;
+    this.assertConnectionAttempt(wsKey, attempt);
     this.logger.trace('sendWSAPIRequest()->assertIsConnected() ok');
 
     // Some commands don't require authentication.
@@ -446,6 +455,7 @@ export class WebsocketClient extends BaseWebsocketClient<
         'sendWSAPIRequest(): assertIsAuthenticated(${wsKey})...',
       );
       await this.assertIsAuthenticated(wsKey);
+      this.assertConnectionAttempt(wsKey, attempt);
       this.logger.trace(
         'sendWSAPIRequest(): assertIsAuthenticated(${wsKey}) ok',
       );
@@ -466,6 +476,8 @@ export class WebsocketClient extends BaseWebsocketClient<
 
     // Sign, if needed
     const signedEvent = await this.signWSAPIRequest(requestEvent);
+
+    this.assertConnectionAttempt(wsKey, attempt);
 
     // Store deferred promise, resolved within the "resolveEmittableEvents" method while parsing incoming events
     const promiseRef = getPromiseRefForWSAPIRequest(requestEvent);
@@ -510,8 +522,11 @@ export class WebsocketClient extends BaseWebsocketClient<
     );
 
     // Send event
-    const throwExceptions = false;
-    this.tryWsSend(wsKey, JSON.stringify(signedEvent), throwExceptions);
+    try {
+      this.tryWsSend(wsKey, JSON.stringify(signedEvent), true);
+    } catch (error) {
+      this.getWsStore().rejectDeferredPromise(wsKey, promiseRef, error, true);
+    }
 
     this.logger.trace(
       `sendWSAPIRequest(): sent "${operation}" event with promiseRef(${promiseRef})`,
@@ -925,7 +940,7 @@ export class WebsocketClient extends BaseWebsocketClient<
             parsed.retCode !== 0)
         ) {
           if (eventOperation === 'auth') {
-            this.getWsStore().get(wsKey, true).isAuthenticated = false;
+            this.rejectAuthentication(wsKey, parsed);
           }
           results.push({
             eventType: 'exception',

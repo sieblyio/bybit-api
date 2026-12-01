@@ -321,6 +321,24 @@ client
 
 ---
 
+## Edge runtimes / native fetch (optional)
+
+REST clients use axios by default. Set `customFetch` to use your runtime's native fetch or your own wrapper:
+
+```typescript
+import { RestClientV5 } from 'bybit-api';
+
+const client = new RestClientV5({ key, secret, customFetch: fetch });
+// Cloudflare Workers with a service binding / egress fetcher:
+const workerClient = new RestClientV5({
+  key,
+  secret,
+  customFetch: (url, init) => env.MY_FETCHER.fetch(url, init),
+});
+```
+
+Responses and HTTP/exchange errors retain the axios path's shape. Errors thrown by your fetch function pass through unchanged. Axios-only networking options, adapters, agents and interceptors are ignored, except `timeout`, which becomes an `AbortSignal` when `AbortSignal.timeout()` is available. Wrappers can add runtime options such as `cache: 'no-store'`. The structural `CustomFetch`, `CustomFetchRequestInit` and `CustomFetchResponse` types are exported from the package. This transport supports string/JSON request bodies; binary multipart file uploads reject locally and require the default axios transport.
+
 ## WebSockets
 
 Spread Trading APIs (REST `/v5/spread/*`, WS `/v5/public/spread`, `spread.order`, `spread.execution`) go offline on **1 Dec 2026**; the SDK methods and types are deprecated. See the [Bybit announcement](https://t.me/Bybit_API_Announcements/478).
@@ -464,6 +482,25 @@ ws.on('reconnect', ({ wsKey }) => {
 
 ws.on('reconnected', (data) => {
   console.log('ws has reconnected ', data?.wsKey);
+});
+```
+
+### Optional typed update events
+
+Provide a union of the topics your application handles to opt in to typed `update` listeners. The default remains `any`; the generic does not filter incoming events, so subscribe only to topics covered by your union.
+
+```typescript
+import {
+  WebsocketClient,
+  WSAccountOrderEventV5,
+  WSExecutionEventV5,
+} from 'bybit-api';
+
+const ws = new WebsocketClient<WSAccountOrderEventV5 | WSExecutionEventV5>();
+ws.on('update', (event) => {
+  if (event.topic === 'order') {
+    console.log(event.data[0].orderStatus);
+  }
 });
 ```
 

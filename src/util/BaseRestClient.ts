@@ -7,6 +7,7 @@ import https from 'https';
 import {
   APIID,
   APIIDEU,
+  CustomFetchRequestInit,
   getRestBaseUrl,
   isEUAPIRegion,
   parseRateLimitHeaders,
@@ -152,9 +153,11 @@ export default abstract class BaseRestClient {
       // in ms == 5 minutes by default
       timeout: 1000 * 60 * 5,
       // custom request options based on axios specs - see: https://github.com/axios/axios#request-config
-      ...networkOptions,
+      ...(this.options.customFetch
+        ? { timeout: networkOptions.timeout ?? 1000 * 60 * 5 }
+        : networkOptions),
       headers: {
-        ...networkOptions.headers,
+        ...(this.options.customFetch ? undefined : networkOptions.headers),
         'x-referer': isEUAPIRegion(this.options) ? APIIDEU : APIID,
         ...(this.options.apiRegion === 'HK'
           ? { 'x-refer-site-id': 'HKG' }
@@ -169,7 +172,7 @@ export default abstract class BaseRestClient {
     // NOTE: This is Node.js-only functionality. In browser environments, this code is skipped
     // as the 'https' module is excluded via webpack fallback configuration.
     // Browser connection pooling is handled automatically by the browser itself.
-    if (this.options.keepAlive) {
+    if (this.options.keepAlive && !this.options.customFetch) {
       // Extract existing https agent parameters, if provided, to prevent the keepAlive flag from overwriting
       // an existing https agent completely
       const existingHttpsAgent = this.globalRequestOptions.httpsAgent as
@@ -377,6 +380,76 @@ export default abstract class BaseRestClient {
     };
   }
 
+  private async sendWithCustomFetch(
+    options: AxiosRequestConfig,
+  ): Promise<
+    Pick<AxiosResponse, 'data' | 'status' | 'statusText' | 'headers'>
+  > {
+    if (typeof Buffer !== 'undefined' && Buffer.isBuffer(options.data)) {
+      throw new Error(
+        'customFetch supports string/JSON request bodies; use the default axios transport for binary file uploads.',
+      );
+    }
+    const headers: Record<string, string> = {};
+    for (const [key, value] of Object.entries(options.headers || {})) {
+      if (value !== undefined && value !== null) headers[key] = String(value);
+    }
+    const init: CustomFetchRequestInit = {
+      method: options.method!.toUpperCase(),
+      headers,
+    };
+    if (options.data !== undefined) {
+      init.body =
+        typeof options.data === 'string'
+          ? options.data
+          : JSON.stringify(options.data);
+      if (
+        !Object.keys(headers).some(
+          (key) => key.toLowerCase() === 'content-type',
+        )
+      ) {
+        headers['content-type'] = 'application/json';
+      }
+    }
+    if (
+      options.timeout &&
+      typeof AbortSignal !== 'undefined' &&
+      typeof AbortSignal.timeout === 'function'
+    ) {
+      init.signal = AbortSignal.timeout(options.timeout);
+    }
+
+    const fetchFn = this.options.customFetch!;
+    const res = await fetchFn(
+      axios.getUri({ url: options.url, params: options.params }),
+      init,
+    );
+    const responseText = await res.text();
+    let data: any = responseText;
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      // Preserve non-JSON responses, just like axios.
+    }
+    const responseHeaders: Record<string, string> = {};
+    res.headers.forEach((value, key) => {
+      responseHeaders[key.toLowerCase()] = value;
+    });
+    const response = {
+      data,
+      status: res.status,
+      statusText: res.statusText,
+      headers: responseHeaders,
+    };
+    if (res.status < 200 || res.status >= 300) {
+      this.parseException({
+        response,
+        message: `Request failed with status code ${res.status}`,
+      });
+    }
+    return response;
+  }
+
   /**
    * @private Make a HTTP request to a specific endpoint. Private endpoints are automatically signed.
    */
@@ -412,7 +485,11 @@ export default abstract class BaseRestClient {
     }
 
     // Dispatch request
-    return axios(options)
+    // Await fetch outside the parsing catch so caller-supplied errors retain identity.
+    const request = this.options.customFetch
+      ? Promise.resolve(await this.sendWithCustomFetch(options))
+      : axios(options);
+    return request
       .then((response) => {
         if (response.status == 200) {
           const perAPIRateLimits = this.options.parseAPIRateLimits
