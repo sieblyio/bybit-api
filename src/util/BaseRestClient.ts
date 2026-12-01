@@ -465,7 +465,26 @@ export default abstract class BaseRestClient {
       message: response.statusText,
       body: response.data,
       headers: response.headers,
-      requestOptions: this.options,
+      // Only include known diagnostic settings. Credentials, custom signers,
+      // URLs (which may contain credentials), and unknown options must not leak.
+      requestOptions: {
+        testnet: this.options.testnet,
+        demoTrading: this.options.demoTrading,
+        recv_window: this.options.recv_window,
+        enable_time_sync: this.options.enable_time_sync,
+        keepAlive: this.options.keepAlive,
+        keepAliveMsecs: this.options.keepAliveMsecs,
+        sync_interval_ms: this.options.sync_interval_ms,
+        syncTimeBeforePrivateRequests:
+          this.options.syncTimeBeforePrivateRequests,
+        strict_param_validation: this.options.strict_param_validation,
+        encodeSerialisedValues: this.options.encodeSerialisedValues,
+        apiRegion: this.options.apiRegion,
+        parse_exceptions: this.options.parse_exceptions,
+        parseAPIRateLimits: this.options.parseAPIRateLimits,
+        throwOnFailedRateLimitParse: this.options.throwOnFailedRateLimitParse,
+        throwExceptions: this.options.throwExceptions,
+      },
     };
   }
 

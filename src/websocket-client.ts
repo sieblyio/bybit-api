@@ -352,9 +352,17 @@ export class WebsocketClient extends BaseWebsocketClient<
    * WS API Documentation for list of operations and parameters:
    * https://bybit-exchange.github.io/docs/v5/websocket/trade/guideline
    *
-   * Returned promise is rejected if:
-   * - an exception is detected in the reply, OR
-   * - the connection disconnects for any reason (even if automatic reconnect will happen).
+   * Configuration failures (missing credentials or demoTrading) reject with an Error
+   * before opening a connection. Demo trading has no WS trade endpoint.
+   * Exchange command failures reject with a plain object containing retCode, retMsg,
+   * op, reqId, wsKey and request (the submitted request); they are not Error instances.
+   * Connection loss after sending rejects with an Error, even if reconnect will happen.
+   *
+   * Known limitation: a request waiting for connection/authentication can remain pending
+   * after rejected authentication or an intentional close()/closeAll(). The exception
+   * event reports auth failures; applications should apply their own timeout/cancellation.
+   *
+   * @see https://github.com/sieblyio/bybit-api/blob/master/examples/Websocket/WS-API/ws-api-raw-promises.ts
    *
    * Authentication is automatic. If you didn't request authentication yourself, there might
    * be a small delay after your first request, while the SDK automatically authenticates.
@@ -364,7 +372,7 @@ export class WebsocketClient extends BaseWebsocketClient<
    * @param operation - The command being sent, e.g. "order.create" to submit a new order.
    * @param params - Any request parameters for the command. E.g. `OrderParamsV5` to submit a new
    * order. Only send parameters for the request body. Everything else is automatically handled.
-   * @returns Promise - tries to resolve with async WS API response. Rejects if disconnected or exception is seen in async WS API response
+   * @returns Promise resolving with the WS API response; see rejection shapes and limitations above.
    */
 
   // This overload allows the caller to omit the 3rd param, if it isn't required
@@ -416,6 +424,18 @@ export class WebsocketClient extends BaseWebsocketClient<
     params: TWSParams,
     requestFlags?: WSAPIRequestFlags,
   ): Promise<WsAPIOperationResponseMap[TWSOperation]> {
+    if (this.options.demoTrading) {
+      throw new Error(
+        'Cannot send WS API requests: demo trading has no WS trade endpoint.',
+      );
+    }
+
+    if (!this.options.key || !this.options.secret) {
+      throw new Error(
+        'Cannot send WS API requests: missing API key or secret in config.',
+      );
+    }
+
     this.logger.trace(`sendWSAPIRequest(): assert "${wsKey}" is connected`);
     await this.assertIsConnected(wsKey);
     this.logger.trace('sendWSAPIRequest()->assertIsConnected() ok');
@@ -898,7 +918,15 @@ export class WebsocketClient extends BaseWebsocketClient<
       // Messages that are a "reply" to a request/command (e.g. subscribe to these topics) typically include the "op" property
       if (typeof eventOperation === 'string') {
         // Failed request
-        if (parsed.success === false) {
+        if (
+          parsed.success === false ||
+          (eventOperation === 'auth' &&
+            parsed.retCode !== undefined &&
+            parsed.retCode !== 0)
+        ) {
+          if (eventOperation === 'auth') {
+            this.getWsStore().get(wsKey, true).isAuthenticated = false;
+          }
           results.push({
             eventType: 'exception',
             event: parsed,
