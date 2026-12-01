@@ -7082,207 +7082,6 @@ export interface SymbolInfo {
 }
 
 ================
-File: src/websocket-api-client.ts
-================
-import {
-  AmendOrderParamsV5,
-  BatchAmendOrderParamsV5,
-  BatchAmendOrderResultV5,
-  BatchCancelOrderParamsV5,
-  BatchCancelOrderResultV5,
-  BatchCreateOrderResultV5,
-  BatchOrderParamsV5,
-  BatchOrdersRetExtInfoV5,
-  CancelOrderParamsV5,
-  OrderParamsV5,
-  OrderResultV5,
-} from './types';
-import { WSAPIResponse } from './types/websockets/ws-api';
-import { WSClientConfigurableOptions } from './types/websockets/ws-general';
-import { DefaultLogger } from './util';
-import { WS_KEY_MAP } from './util/websockets/websocket-util';
-import { WebsocketClient } from './websocket-client';
-⋮----
-/**
- * Configurable options specific to only the REST-like WebsocketAPIClient
- */
-export interface WSAPIClientConfigurableOptions {
-  /**
-   * Default: true
-   *
-   * Attach default event listeners, which will console log any high level
-   * events (opened/reconnecting/reconnected/etc).
-   *
-   * If you disable this, you should set your own event listeners
-   * on the embedded WS Client `wsApiClient.getWSClient().on(....)`.
-   */
-  attachEventListeners: boolean;
-}
-⋮----
-/**
-   * Default: true
-   *
-   * Attach default event listeners, which will console log any high level
-   * events (opened/reconnecting/reconnected/etc).
-   *
-   * If you disable this, you should set your own event listeners
-   * on the embedded WS Client `wsApiClient.getWSClient().on(....)`.
-   */
-⋮----
-/**
- * This is a minimal Websocket API wrapper around the WebsocketClient.
- *
- * Some methods support passing in a custom "wsKey". This is a reference to which WS connection should
- * be used to transmit that message. This is only useful if you wish to use an alternative wss
- * domain that is supported by the SDK.
- *
- * Note: To use testnet, don't set the wsKey - use `testnet: true` in
- * the constructor instead.
- *
- * Note: You can also directly use the sendWSAPIRequest() method to make WS API calls, but some
- * may find the below methods slightly more intuitive.
- *
- * Refer to the WS API promises example for a more detailed example on using sendWSAPIRequest() directly:
- * https://github.com/sieblyio/bybit-api/blob/master/examples/Websocket/WS-API/ws-api-raw-promises.ts
- *
- * Command failures reject with plain objects (retCode, retMsg, op, reqId, wsKey, request),
- * not Error instances. Local configuration failures and connection loss reject with Error.
- * Missing credentials and demoTrading are rejected before connecting.
- * See WebsocketClient.sendWSAPIRequest() for connection/authentication waiting limitations.
- */
-export class WebsocketAPIClient
-⋮----
-constructor(
-    options?: WSClientConfigurableOptions &
-      Partial<WSAPIClientConfigurableOptions>,
-    logger?: DefaultLogger,
-  )
-⋮----
-public getWSClient(): WebsocketClient
-⋮----
-public setTimeOffsetMs(newOffset: number): void
-⋮----
-/*
-   * Bybit WebSocket API Methods
-   * https://bybit-exchange.github.io/docs/v5/websocket/trade/guideline
-   */
-⋮----
-/**
-   * Submit a new order
-   *
-   * @param params
-   * @returns
-   */
-submitNewOrder(
-    params: OrderParamsV5,
-  ): Promise<WSAPIResponse<OrderResultV5, 'order.create'>>
-⋮----
-/**
-   * Amend an order
-   *
-   * @param params
-   * @returns
-   */
-amendOrder(
-    params: AmendOrderParamsV5,
-  ): Promise<WSAPIResponse<OrderResultV5, 'order.amend'>>
-⋮----
-/**
-   * Cancel an order
-   *
-   * @param params
-   * @returns
-   */
-cancelOrder(
-    params: CancelOrderParamsV5,
-  ): Promise<WSAPIResponse<OrderResultV5, 'order.cancel'>>
-⋮----
-/**
-   * Batch submit orders
-   *
-   * @param params
-   * @returns
-   */
-batchSubmitOrders(
-    category: 'option' | 'linear' | 'spot' | 'inverse',
-    orders: BatchOrderParamsV5[],
-  ): Promise<
-    WSAPIResponse<
-      {
-        list: BatchCreateOrderResultV5[];
-      },
-      'order.create-batch',
-      BatchOrdersRetExtInfoV5
-    >
-  >
-⋮----
-/**
-   * Batch amend orders
-   *
-   * @param params
-   * @returns
-   */
-batchAmendOrder(
-    category: 'option' | 'linear' | 'spot' | 'inverse',
-    orders: BatchAmendOrderParamsV5[],
-  ): Promise<
-    WSAPIResponse<
-      {
-        list: BatchAmendOrderResultV5[];
-      },
-      'order.amend-batch',
-      BatchOrdersRetExtInfoV5
-    >
-  >
-⋮----
-/**
-   * Batch cancel orders
-   *
-   * @param params
-   * @returns
-   */
-batchCancelOrder(
-    category: 'option' | 'linear' | 'spot' | 'inverse',
-    orders: BatchCancelOrderParamsV5[],
-  ): Promise<
-    WSAPIResponse<
-      {
-        list: BatchCancelOrderResultV5[];
-      },
-      'order.cancel-batch',
-      BatchOrdersRetExtInfoV5
-    >
-  >
-⋮----
-/**
-   *
-   *
-   *
-   *
-   *
-   *
-   *
-   * Private methods for handling some of the convenience/automation provided by the WS API Client
-   *
-   *
-   *
-   *
-   *
-   *
-   *
-   */
-⋮----
-private setupDefaultEventListeners()
-⋮----
-/**
-       * General event handlers for monitoring the WebsocketClient
-       */
-⋮----
-// Blind JSON.stringify can fail on circular references
-⋮----
-// JSON.stringify({ ...data, target: 'WebSocket' }),
-
-================
 File: webpack/webpack.config.js
 ================
 function generateConfig(name)
@@ -10799,6 +10598,207 @@ preImrE4: number; // Initial margin rate before checking (in basis points)
 preMmrE4: number; // Maintenance margin rate before checking (in basis points)
 postImrE4: number; // Initial margin rate after checking (in basis points)
 postMmrE4: number; // Maintenance margin rate after checking (in basis points)
+
+================
+File: src/websocket-api-client.ts
+================
+import {
+  AmendOrderParamsV5,
+  BatchAmendOrderParamsV5,
+  BatchAmendOrderResultV5,
+  BatchCancelOrderParamsV5,
+  BatchCancelOrderResultV5,
+  BatchCreateOrderResultV5,
+  BatchOrderParamsV5,
+  BatchOrdersRetExtInfoV5,
+  CancelOrderParamsV5,
+  OrderParamsV5,
+  OrderResultV5,
+} from './types';
+import { WSAPIResponse } from './types/websockets/ws-api';
+import { WSClientConfigurableOptions } from './types/websockets/ws-general';
+import { DefaultLogger } from './util';
+import { WS_KEY_MAP } from './util/websockets/websocket-util';
+import { WebsocketClient } from './websocket-client';
+⋮----
+/**
+ * Configurable options specific to only the REST-like WebsocketAPIClient
+ */
+export interface WSAPIClientConfigurableOptions {
+  /**
+   * Default: true
+   *
+   * Attach default event listeners, which will console log any high level
+   * events (opened/reconnecting/reconnected/etc).
+   *
+   * If you disable this, you should set your own event listeners
+   * on the embedded WS Client `wsApiClient.getWSClient().on(....)`.
+   */
+  attachEventListeners: boolean;
+}
+⋮----
+/**
+   * Default: true
+   *
+   * Attach default event listeners, which will console log any high level
+   * events (opened/reconnecting/reconnected/etc).
+   *
+   * If you disable this, you should set your own event listeners
+   * on the embedded WS Client `wsApiClient.getWSClient().on(....)`.
+   */
+⋮----
+/**
+ * This is a minimal Websocket API wrapper around the WebsocketClient.
+ *
+ * Some methods support passing in a custom "wsKey". This is a reference to which WS connection should
+ * be used to transmit that message. This is only useful if you wish to use an alternative wss
+ * domain that is supported by the SDK.
+ *
+ * Note: To use testnet, don't set the wsKey - use `testnet: true` in
+ * the constructor instead.
+ *
+ * Note: You can also directly use the sendWSAPIRequest() method to make WS API calls, but some
+ * may find the below methods slightly more intuitive.
+ *
+ * Refer to the WS API promises example for a more detailed example on using sendWSAPIRequest() directly:
+ * https://github.com/sieblyio/bybit-api/blob/master/examples/Websocket/WS-API/ws-api-raw-promises.ts
+ *
+ * Command failures reject with plain objects (retCode, retMsg, op, reqId, wsKey, request),
+ * not Error instances. Local configuration failures and connection loss reject with Error.
+ * Missing credentials and demoTrading are rejected before connecting.
+ * See WebsocketClient.sendWSAPIRequest() for connection/authentication rejection details.
+ */
+export class WebsocketAPIClient
+⋮----
+constructor(
+    options?: WSClientConfigurableOptions &
+      Partial<WSAPIClientConfigurableOptions>,
+    logger?: DefaultLogger,
+  )
+⋮----
+public getWSClient(): WebsocketClient
+⋮----
+public setTimeOffsetMs(newOffset: number): void
+⋮----
+/*
+   * Bybit WebSocket API Methods
+   * https://bybit-exchange.github.io/docs/v5/websocket/trade/guideline
+   */
+⋮----
+/**
+   * Submit a new order
+   *
+   * @param params
+   * @returns
+   */
+submitNewOrder(
+    params: OrderParamsV5,
+  ): Promise<WSAPIResponse<OrderResultV5, 'order.create'>>
+⋮----
+/**
+   * Amend an order
+   *
+   * @param params
+   * @returns
+   */
+amendOrder(
+    params: AmendOrderParamsV5,
+  ): Promise<WSAPIResponse<OrderResultV5, 'order.amend'>>
+⋮----
+/**
+   * Cancel an order
+   *
+   * @param params
+   * @returns
+   */
+cancelOrder(
+    params: CancelOrderParamsV5,
+  ): Promise<WSAPIResponse<OrderResultV5, 'order.cancel'>>
+⋮----
+/**
+   * Batch submit orders
+   *
+   * @param params
+   * @returns
+   */
+batchSubmitOrders(
+    category: 'option' | 'linear' | 'spot' | 'inverse',
+    orders: BatchOrderParamsV5[],
+  ): Promise<
+    WSAPIResponse<
+      {
+        list: BatchCreateOrderResultV5[];
+      },
+      'order.create-batch',
+      BatchOrdersRetExtInfoV5
+    >
+  >
+⋮----
+/**
+   * Batch amend orders
+   *
+   * @param params
+   * @returns
+   */
+batchAmendOrder(
+    category: 'option' | 'linear' | 'spot' | 'inverse',
+    orders: BatchAmendOrderParamsV5[],
+  ): Promise<
+    WSAPIResponse<
+      {
+        list: BatchAmendOrderResultV5[];
+      },
+      'order.amend-batch',
+      BatchOrdersRetExtInfoV5
+    >
+  >
+⋮----
+/**
+   * Batch cancel orders
+   *
+   * @param params
+   * @returns
+   */
+batchCancelOrder(
+    category: 'option' | 'linear' | 'spot' | 'inverse',
+    orders: BatchCancelOrderParamsV5[],
+  ): Promise<
+    WSAPIResponse<
+      {
+        list: BatchCancelOrderResultV5[];
+      },
+      'order.cancel-batch',
+      BatchOrdersRetExtInfoV5
+    >
+  >
+⋮----
+/**
+   *
+   *
+   *
+   *
+   *
+   *
+   *
+   * Private methods for handling some of the convenience/automation provided by the WS API Client
+   *
+   *
+   *
+   *
+   *
+   *
+   *
+   */
+⋮----
+private setupDefaultEventListeners()
+⋮----
+/**
+       * General event handlers for monitoring the WebsocketClient
+       */
+⋮----
+// Blind JSON.stringify can fail on circular references
+⋮----
+// JSON.stringify({ ...data, target: 'WebSocket' }),
 
 ================
 File: .nvmrc
@@ -16507,7 +16507,9 @@ export interface WSAPIRequestFlags {
 ⋮----
 /** If true, will skip auth requirement for WS API connection */
 ⋮----
-export class WebsocketClient extends BaseWebsocketClient<
+export class WebsocketClient<TUpdate = any> extends BaseWebsocketClient<
+⋮----
+/** Opt in to a topic-discriminated update union; existing listeners default to any. */
 ⋮----
 constructor(options?: WSClientConfigurableOptions, logger?: DefaultLogger)
 ⋮----
@@ -16655,9 +16657,8 @@ public unsubscribe(
    * op, reqId, wsKey and request (the submitted request); they are not Error instances.
    * Connection loss after sending rejects with an Error, even if reconnect will happen.
    *
-   * Known limitation: a request waiting for connection/authentication can remain pending
-   * after rejected authentication or an intentional close()/closeAll(). The exception
-   * event reports auth failures; applications should apply their own timeout/cancellation.
+   * Connection/authentication failures and close()/closeAll() reject waiting requests
+   * with an Error. Authentication errors include the raw reply in error.response.
    *
    * @see https://github.com/sieblyio/bybit-api/blob/master/examples/Websocket/WS-API/ws-api-raw-promises.ts
    *
@@ -24398,6 +24399,24 @@ client
 
 ---
 
+## Edge runtimes / native fetch (optional)
+
+REST clients use axios by default. Set `customFetch` to use your runtime's native fetch or your own wrapper:
+
+```typescript
+import { RestClientV5 } from 'bybit-api';
+
+const client = new RestClientV5({ key, secret, customFetch: fetch });
+// Cloudflare Workers with a service binding / egress fetcher:
+const workerClient = new RestClientV5({
+  key,
+  secret,
+  customFetch: (url, init) => env.MY_FETCHER.fetch(url, init),
+});
+```
+
+Responses and HTTP/exchange errors retain the axios path's shape. Errors thrown by your fetch function pass through unchanged. Axios-only networking options, adapters, agents and interceptors are ignored, except `timeout`, which becomes an `AbortSignal` when `AbortSignal.timeout()` is available. Wrappers can add runtime options such as `cache: 'no-store'`. The structural `CustomFetch`, `CustomFetchRequestInit` and `CustomFetchResponse` types are exported from the package. This transport supports string/JSON request bodies; binary multipart file uploads reject locally and require the default axios transport.
+
 ## WebSockets
 
 Spread Trading APIs (REST `/v5/spread/*`, WS `/v5/public/spread`, `spread.order`, `spread.execution`) go offline on **1 Dec 2026**; the SDK methods and types are deprecated. See the [Bybit announcement](https://t.me/Bybit_API_Announcements/478).
@@ -24541,6 +24560,25 @@ ws.on('reconnect', ({ wsKey }) => {
 
 ws.on('reconnected', (data) => {
   console.log('ws has reconnected ', data?.wsKey);
+});
+```
+
+### Optional typed update events
+
+Provide a union of the topics your application handles to opt in to typed `update` listeners. The default remains `any`; the generic does not filter incoming events, so subscribe only to topics covered by your union.
+
+```typescript
+import {
+  WebsocketClient,
+  WSAccountOrderEventV5,
+  WSExecutionEventV5,
+} from 'bybit-api';
+
+const ws = new WebsocketClient<WSAccountOrderEventV5 | WSExecutionEventV5>();
+ws.on('update', (event) => {
+  if (event.topic === 'order') {
+    console.log(event.data[0].orderStatus);
+  }
 });
 ```
 
@@ -24906,7 +24944,7 @@ File: package.json
 ================
 {
   "name": "bybit-api",
-  "version": "4.8.8",
+  "version": "4.9.0",
   "description": "Complete & robust Node.js SDK for Bybit's REST APIs and WebSockets, with TypeScript & strong end to end tests.",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
