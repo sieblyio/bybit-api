@@ -533,6 +533,11 @@ export default abstract class BaseRestClient {
         throw e.message;
       }
 
+      // Exchange result objects (e.g. retCode != 0) and other non-axios values pass through untouched
+      if (!axios.isAxiosError(e)) {
+        throw e;
+      }
+
       // request made but no response received
       throw Object.assign(new Error(e.message), {
         code: e.code,
