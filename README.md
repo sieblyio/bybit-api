@@ -341,6 +341,8 @@ const workerClient = new RestClientV5({
 
 Responses and HTTP/exchange errors retain the axios path's shape. Errors thrown by your fetch function pass through unchanged. Axios-only networking options, adapters, agents and interceptors are ignored, except `timeout`, which becomes an `AbortSignal` when `AbortSignal.timeout()` is available. Wrappers can add runtime options such as `cache: 'no-store'`. The structural `CustomFetch`, `CustomFetchRequestInit` and `CustomFetchResponse` types are exported from the package. This transport supports string/JSON request bodies; binary multipart file uploads reject locally and require the default axios transport.
 
+Runtime transport headers (e.g. User-Agent, Accept-Encoding) can differ between axios and fetch.
+
 ## WebSockets
 
 The WebsocketClient will automatically use the latest V5 WebSocket endpoints by default. To use a different endpoint, use the `market` parameter. Except for the WebSocket API - this can be accessed without any special configuration.

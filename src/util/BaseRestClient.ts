@@ -394,6 +394,9 @@ export default abstract class BaseRestClient {
     for (const [key, value] of Object.entries(options.headers || {})) {
       if (value !== undefined && value !== null) headers[key] = String(value);
     }
+    if (!Object.keys(headers).some((key) => key.toLowerCase() === 'accept')) {
+      headers.Accept = 'application/json, text/plain, */*';
+    }
     const init: CustomFetchRequestInit = {
       method: options.method!.toUpperCase(),
       headers,
@@ -531,7 +534,12 @@ export default abstract class BaseRestClient {
       }
 
       // request made but no response received
-      throw e;
+      throw Object.assign(new Error(e.message), {
+        code: e.code,
+        name: e.name,
+        stack: e.stack,
+        requestOptions: this.getDiagnosticRequestOptions(),
+      });
     }
 
     // The request was made and the server responded with a status code
@@ -542,26 +550,29 @@ export default abstract class BaseRestClient {
       message: response.statusText,
       body: response.data,
       headers: response.headers,
-      // Only include known diagnostic settings. Credentials, custom signers,
-      // URLs (which may contain credentials), and unknown options must not leak.
-      requestOptions: {
-        testnet: this.options.testnet,
-        demoTrading: this.options.demoTrading,
-        recv_window: this.options.recv_window,
-        enable_time_sync: this.options.enable_time_sync,
-        keepAlive: this.options.keepAlive,
-        keepAliveMsecs: this.options.keepAliveMsecs,
-        sync_interval_ms: this.options.sync_interval_ms,
-        syncTimeBeforePrivateRequests:
-          this.options.syncTimeBeforePrivateRequests,
-        strict_param_validation: this.options.strict_param_validation,
-        encodeSerialisedValues: this.options.encodeSerialisedValues,
-        apiRegion: this.options.apiRegion,
-        parse_exceptions: this.options.parse_exceptions,
-        parseAPIRateLimits: this.options.parseAPIRateLimits,
-        throwOnFailedRateLimitParse: this.options.throwOnFailedRateLimitParse,
-        throwExceptions: this.options.throwExceptions,
-      },
+      requestOptions: this.getDiagnosticRequestOptions(),
+    };
+  }
+
+  private getDiagnosticRequestOptions() {
+    // Only include known diagnostic settings. Credentials, custom signers,
+    // URLs (which may contain credentials), and unknown options must not leak.
+    return {
+      testnet: this.options.testnet,
+      demoTrading: this.options.demoTrading,
+      recv_window: this.options.recv_window,
+      enable_time_sync: this.options.enable_time_sync,
+      keepAlive: this.options.keepAlive,
+      keepAliveMsecs: this.options.keepAliveMsecs,
+      sync_interval_ms: this.options.sync_interval_ms,
+      syncTimeBeforePrivateRequests: this.options.syncTimeBeforePrivateRequests,
+      strict_param_validation: this.options.strict_param_validation,
+      encodeSerialisedValues: this.options.encodeSerialisedValues,
+      apiRegion: this.options.apiRegion,
+      parse_exceptions: this.options.parse_exceptions,
+      parseAPIRateLimits: this.options.parseAPIRateLimits,
+      throwOnFailedRateLimitParse: this.options.throwOnFailedRateLimitParse,
+      throwExceptions: this.options.throwExceptions,
     };
   }
 
