@@ -341,8 +341,6 @@ Responses and HTTP/exchange errors retain the axios path's shape. Errors thrown 
 
 ## WebSockets
 
-Spread Trading APIs (REST `/v5/spread/*`, WS `/v5/public/spread`, `spread.order`, `spread.execution`) go offline on **1 Dec 2026**; the SDK methods and types are deprecated. See the [Bybit announcement](https://t.me/Bybit_API_Announcements/478).
-
 The WebsocketClient will automatically use the latest V5 WebSocket endpoints by default. To use a different endpoint, use the `market` parameter. Except for the WebSocket API - this can be accessed without any special configuration.
 
 ## WebSocket Subscriptions - Consuming events
