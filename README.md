@@ -325,21 +325,21 @@ client
 
 ## Edge runtimes / native fetch (optional)
 
-REST clients use axios by default. Set `customFetch` to use your runtime's native fetch or your own wrapper:
+REST clients use axios by default. Set `customFetchFn` to use your runtime's native fetch or your own wrapper.
 
 ```typescript
 import { RestClientV5 } from 'bybit-api';
 
-const client = new RestClientV5({ key, secret, customFetch: fetch });
+const client = new RestClientV5({ key, secret, customFetchFn: fetch });
 // Cloudflare Workers with a service binding / egress fetcher:
 const workerClient = new RestClientV5({
   key,
   secret,
-  customFetch: (url, init) => env.MY_FETCHER.fetch(url, init),
+  customFetchFn: (url, init) => env.MY_FETCHER.fetch(url, init),
 });
 ```
 
-Responses and HTTP/exchange errors retain the axios path's shape. Errors thrown by your fetch function pass through unchanged. Axios-only networking options, adapters, agents and interceptors are ignored, except `timeout`, which becomes an `AbortSignal` when `AbortSignal.timeout()` is available. Wrappers can add runtime options such as `cache: 'no-store'`. The structural `CustomFetch`, `CustomFetchRequestInit` and `CustomFetchResponse` types are exported from the package. This transport supports string/JSON request bodies; binary multipart file uploads reject locally and require the default axios transport.
+Responses and HTTP/exchange errors retain the axios path's shape. Errors thrown by your fetch function pass through unchanged. Axios-only networking options, adapters, agents and interceptors are ignored, except `timeout`, which becomes an `AbortSignal` when `AbortSignal.timeout()` is available. Wrappers can add runtime options such as `cache: 'no-store'`. The structural `CustomFetch`, `CustomFetchRequestInit` and `CustomFetchResponse` types are exported from the package. This transport supports string and JSON request bodies. Binary, multipart and stream values, including nested values, require the default axios transport.
 
 Runtime transport headers (e.g. User-Agent, Accept-Encoding) can differ between axios and fetch.
 
