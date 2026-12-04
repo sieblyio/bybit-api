@@ -51,7 +51,7 @@ export interface WSAPIClientConfigurableOptions {
  *
  * Command failures reject with plain objects (retCode, retMsg, op, reqId, wsKey, request),
  * not Error instances. Local configuration failures and connection loss reject with Error.
- * Missing credentials and demoTrading are rejected before connecting.
+ * Missing credentials are rejected before connecting.
  * See WebsocketClient.sendWSAPIRequest() for connection/authentication rejection details.
  */
 export class WebsocketAPIClient {

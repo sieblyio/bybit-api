@@ -359,8 +359,8 @@ export class WebsocketClient<TUpdate = any> extends BaseWebsocketClient<
    * WS API Documentation for list of operations and parameters:
    * https://bybit-exchange.github.io/docs/v5/websocket/trade/guideline
    *
-   * Configuration failures (missing credentials or demoTrading) reject with an Error
-   * before opening a connection. Demo trading has no WS trade endpoint.
+   * Missing credentials reject with an Error before opening a connection.
+   * In demo trading mode, commands use the demo private WebSocket endpoint.
    * Exchange command failures reject with a plain object containing retCode, retMsg,
    * op, reqId, wsKey and request (the submitted request); they are not Error instances.
    * Connection loss after sending rejects with an Error, even if reconnect will happen.
@@ -430,12 +430,6 @@ export class WebsocketClient<TUpdate = any> extends BaseWebsocketClient<
     params: TWSParams,
     requestFlags?: WSAPIRequestFlags,
   ): Promise<WsAPIOperationResponseMap[TWSOperation]> {
-    if (this.options.demoTrading) {
-      throw new Error(
-        'Cannot send WS API requests: demo trading has no WS trade endpoint.',
-      );
-    }
-
     if (!this.options.key || !this.options.secret) {
       throw new Error(
         'Cannot send WS API requests: missing API key or secret in config.',
