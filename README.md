@@ -323,11 +323,33 @@ client
 
 ---
 
+## Edge runtimes / native fetch (optional)
+
+REST clients use axios by default. Set `customFetchFn` to use your runtime's native fetch or your own wrapper.
+
+```typescript
+import { RestClientV5 } from 'bybit-api';
+
+const client = new RestClientV5({ key, secret, customFetchFn: fetch });
+// Cloudflare Workers with a service binding / egress fetcher:
+const workerClient = new RestClientV5({
+  key,
+  secret,
+  customFetchFn: (url, init) => env.MY_FETCHER.fetch(url, init),
+});
+```
+
+Responses and HTTP/exchange errors retain the axios path's shape. Errors thrown by your fetch function pass through unchanged. Axios-only networking options, adapters, agents and interceptors are ignored, except `timeout`, which becomes an `AbortSignal` when `AbortSignal.timeout()` is available. Wrappers can add runtime options such as `cache: 'no-store'`. The structural `CustomFetch`, `CustomFetchRequestInit` and `CustomFetchResponse` types are exported from the package. This transport supports string and JSON request bodies. Binary, multipart and stream values, including nested values, require the default axios transport.
+
+Runtime transport headers (e.g. User-Agent, Accept-Encoding) can differ between axios and fetch.
+
 ## WebSockets
 
 The WebsocketClient will automatically use the latest V5 WebSocket endpoints by default. To use a different endpoint, use the `market` parameter. Except for the WebSocket API - this can be accessed without any special configuration.
 
 ## WebSocket Subscriptions - Consuming events
+
+`subscribeV5()` returns an array of promises, but they don't confirm the subscription: if the call opens a new connection, they resolve once the socket connects, before authentication and before the server confirms the topics. To know a subscription is active, listen for `'response'` events and check `isTopicSubscriptionSuccess(data)`, and handle `'exception'` events. See the [private WebSocket example](./examples/Websocket/Private/ws-private-v5.ts).
 
 Here's a minimal example for using the websocket client. For more complete examples, look into the ws-\* examples in the [examples](./examples/) folder in the repo on GitHub.
 
@@ -462,6 +484,25 @@ ws.on('reconnect', ({ wsKey }) => {
 
 ws.on('reconnected', (data) => {
   console.log('ws has reconnected ', data?.wsKey);
+});
+```
+
+### Optional typed update events
+
+Provide a union of the topics your application handles to opt in to typed `update` listeners. The default remains `any`; the generic does not filter incoming events, so subscribe only to topics covered by your union.
+
+```typescript
+import {
+  WebsocketClient,
+  WSAccountOrderEventV5,
+  WSExecutionEventV5,
+} from 'bybit-api';
+
+const ws = new WebsocketClient<WSAccountOrderEventV5 | WSExecutionEventV5>();
+ws.on('update', (event) => {
+  if (event.topic === 'order') {
+    console.log(event.data[0].orderStatus);
+  }
 });
 ```
 

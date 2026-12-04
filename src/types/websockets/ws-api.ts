@@ -108,15 +108,15 @@ export interface WsAPITopicRequestParamMap {
   'order.cancel': CancelOrderParamsV5;
 
   'order.create-batch': {
-    category: 'option' | 'linear';
+    category: 'option' | 'linear' | 'spot' | 'inverse';
     request: BatchOrderParamsV5[];
   };
   'order.amend-batch': {
-    category: 'option' | 'linear';
+    category: 'option' | 'linear' | 'spot' | 'inverse';
     request: BatchAmendOrderParamsV5[];
   };
   'order.cancel-batch': {
-    category: 'option' | 'linear';
+    category: 'option' | 'linear' | 'spot' | 'inverse';
     request: BatchCancelOrderParamsV5[];
   };
 }

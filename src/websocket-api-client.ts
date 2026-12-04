@@ -47,7 +47,12 @@ export interface WSAPIClientConfigurableOptions {
  * may find the below methods slightly more intuitive.
  *
  * Refer to the WS API promises example for a more detailed example on using sendWSAPIRequest() directly:
- * https://github.com/tiagosiebler/bybit-api/blob/master/examples/ws-api-raw-promises.ts
+ * https://github.com/sieblyio/bybit-api/blob/master/examples/Websocket/WS-API/ws-api-raw-promises.ts
+ *
+ * Command failures reject with plain objects (retCode, retMsg, op, reqId, wsKey, request),
+ * not Error instances. Local configuration failures and connection loss reject with Error.
+ * Missing credentials are rejected before connecting.
+ * See WebsocketClient.sendWSAPIRequest() for connection/authentication rejection details.
  */
 export class WebsocketAPIClient {
   private wsClient: WebsocketClient;
@@ -141,7 +146,7 @@ export class WebsocketAPIClient {
    * @returns
    */
   batchSubmitOrders(
-    category: 'option' | 'linear',
+    category: 'option' | 'linear' | 'spot' | 'inverse',
     orders: BatchOrderParamsV5[],
   ): Promise<
     WSAPIResponse<
@@ -169,7 +174,7 @@ export class WebsocketAPIClient {
    * @returns
    */
   batchAmendOrder(
-    category: 'option' | 'linear',
+    category: 'option' | 'linear' | 'spot' | 'inverse',
     orders: BatchAmendOrderParamsV5[],
   ): Promise<
     WSAPIResponse<
@@ -197,7 +202,7 @@ export class WebsocketAPIClient {
    * @returns
    */
   batchCancelOrder(
-    category: 'option' | 'linear',
+    category: 'option' | 'linear' | 'spot' | 'inverse',
     orders: BatchCancelOrderParamsV5[],
   ): Promise<
     WSAPIResponse<

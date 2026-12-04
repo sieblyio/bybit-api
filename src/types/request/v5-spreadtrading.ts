@@ -1,3 +1,6 @@
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
 export interface GetSpreadInstrumentsInfoParamsV5 {
   symbol?: string;
   baseCoin?: string;
@@ -5,7 +8,10 @@ export interface GetSpreadInstrumentsInfoParamsV5 {
   cursor?: string;
 }
 
-/** GET /v5/spread/max-qty */
+/**
+ * GET /v5/spread/max-qty
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
 export interface GetSpreadMaxQtyParamsV5 {
   symbol: string;
   /** 1: Buy, 2: Sell */
@@ -13,6 +19,9 @@ export interface GetSpreadMaxQtyParamsV5 {
   orderPrice: string;
 }
 
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
 export interface SubmitSpreadOrderParamsV5 {
   symbol: string;
   side: 'Buy' | 'Sell';
@@ -23,6 +32,9 @@ export interface SubmitSpreadOrderParamsV5 {
   timeInForce: 'IOC' | 'FOK' | 'GTC' | 'PostOnly';
 }
 
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
 export interface AmendSpreadOrderParamsV5 {
   symbol: string;
   orderId?: string;
@@ -31,6 +43,9 @@ export interface AmendSpreadOrderParamsV5 {
   price?: string;
 }
 
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
 export interface GetSpreadOpenOrdersParamsV5 {
   symbol?: string;
   baseCoin?: string;
@@ -39,6 +54,9 @@ export interface GetSpreadOpenOrdersParamsV5 {
   limit?: number;
   cursor?: string;
 }
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
 export interface GetSpreadOrderHistoryParamsV5 {
   symbol?: string;
   baseCoin?: string;
@@ -55,6 +73,9 @@ export interface GetSpreadOrderHistoryParamsV5 {
   cursor?: string;
 }
 
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
 export interface GetSpreadTradeHistoryParamsV5 {
   symbol?: string;
   orderId?: string;
