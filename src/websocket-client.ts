@@ -437,10 +437,9 @@ export class WebsocketClient<TUpdate = any> extends BaseWebsocketClient<
     }
 
     this.logger.trace(`sendWSAPIRequest(): assert "${wsKey}" is connected`);
-    const connection = this.assertIsConnected(wsKey);
-    const attempt = this.getConnectionAttempt(wsKey);
-    await connection;
-    this.assertConnectionAttempt(wsKey, attempt);
+    await this.assertIsConnected(wsKey);
+    const ws = this.getWsStore().getWs(wsKey);
+    this.assertCurrentWs(wsKey, ws);
     this.logger.trace('sendWSAPIRequest()->assertIsConnected() ok');
 
     // Some commands don't require authentication.
@@ -449,7 +448,7 @@ export class WebsocketClient<TUpdate = any> extends BaseWebsocketClient<
         'sendWSAPIRequest(): assertIsAuthenticated(${wsKey})...',
       );
       await this.assertIsAuthenticated(wsKey);
-      this.assertConnectionAttempt(wsKey, attempt);
+      this.assertCurrentWs(wsKey, ws);
       this.logger.trace(
         'sendWSAPIRequest(): assertIsAuthenticated(${wsKey}) ok',
       );
@@ -471,7 +470,7 @@ export class WebsocketClient<TUpdate = any> extends BaseWebsocketClient<
     // Sign, if needed
     const signedEvent = await this.signWSAPIRequest(requestEvent);
 
-    this.assertConnectionAttempt(wsKey, attempt);
+    this.assertCurrentWs(wsKey, ws);
 
     // Store deferred promise, resolved within the "resolveEmittableEvents" method while parsing incoming events
     const promiseRef = getPromiseRefForWSAPIRequest(requestEvent);
