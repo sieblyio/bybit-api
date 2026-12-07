@@ -202,9 +202,6 @@ export class WsStore<
       deferredPromise.reject = reject;
     });
 
-    // A close can reject this before an async setup task returns it to its caller.
-    // Observe the rejection without replacing the promise callers receive.
-    deferredPromise.promise.catch(() => undefined);
     const deferredPromiseStore = storeForKey.deferredPromiseStore;
 
     deferredPromiseStore[promiseRef] = deferredPromise;
@@ -273,9 +270,9 @@ export class WsStore<
     }
   }
 
-  rejectAllDeferredPromises(wsKey: WsKey, reason: string | Error): void {
+  rejectAllDeferredPromises(wsKey: WsKey, reason: string): void {
     const storeForKey = this.get(wsKey);
-    const deferredPromiseStore = storeForKey?.deferredPromiseStore;
+    const deferredPromiseStore = storeForKey.deferredPromiseStore;
     if (!storeForKey || !deferredPromiseStore) {
       return;
     }

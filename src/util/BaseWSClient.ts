@@ -17,7 +17,6 @@ import { WsOperation } from '../types/websockets/ws-api';
 import { DefaultLogger } from './logger';
 import { checkWebCryptoAPISupported } from './webCryptoAPI';
 import {
-  DeferredPromise,
   getNormalisedTopicRequests,
   safeTerminateWs,
   WSConnectedResult,
@@ -25,7 +24,7 @@ import {
   WsTopicRequest,
   WsTopicRequestOrStringTopic,
 } from './websockets';
-import { DEFERRED_PROMISE_REF, WsStore } from './websockets/WsStore';
+import { WsStore } from './websockets/WsStore';
 
 type UseTheExceptionEventInstead = never;
 
@@ -207,67 +206,6 @@ export abstract class BaseWebsocketClient<
   protected options: WebsocketClientOptions;
 
   private wsApiRequestId: number = 0;
-
-  /**
-   * True while this is still the live socket for the key and no close was requested.
-   * Used to ignore events from stale or closed sockets.
-   */
-  protected isCurrentWs(wsKey: TWSKey, ws: WebSocket | undefined): boolean {
-    return (
-      !!ws &&
-      this.wsStore.getWs(wsKey) === ws &&
-      !this.wsStore.isConnectionState(wsKey, WsConnectionStateEnum.CLOSING)
-    );
-  }
-
-  protected assertCurrentWs(wsKey: TWSKey, ws: WebSocket | undefined): void {
-    if (!this.isCurrentWs(wsKey, ws)) {
-      throw new Error(
-        `WS connection to "${wsKey}" was closed before the request completed`,
-      );
-    }
-  }
-
-  private emitAsyncException(wsKey: TWSKey, error: unknown): void {
-    try {
-      this.emit('exception', { wsKey, error });
-    } catch (listenerError) {
-      this.logger.error('Exception in exception listener', listenerError);
-    }
-  }
-
-  private rejectConnectionAttempts(
-    wsKey: TWSKey,
-    error: Error,
-    willRetry: boolean,
-  ): void {
-    this.wsStore.get(wsKey, true).isAuthenticated = false;
-    for (const ref of Object.values(DEFERRED_PROMISE_REF)) {
-      // The next socket attempt shares the pending connect promise.
-      if (willRetry && ref === DEFERRED_PROMISE_REF.CONNECTION_IN_PROGRESS) {
-        continue;
-      }
-      this.wsStore.rejectDeferredPromise(wsKey, ref, error, true);
-    }
-  }
-
-  protected rejectAuthentication(wsKey: TWSKey, response: any): Error {
-    const error = Object.assign(
-      new Error(
-        `WS authentication failed for wsKey "${wsKey}": ${response?.retMsg || response?.ret_msg || response?.message || 'authentication rejected'}`,
-      ),
-      { response },
-    );
-    this.wsStore.get(wsKey, true).isAuthenticated = false;
-    this.wsStore.rejectDeferredPromise(
-      wsKey,
-      DEFERRED_PROMISE_REF.AUTHENTICATION_IN_PROGRESS,
-      error,
-      true,
-    );
-    this.wsStore.rejectAllDeferredPromises(wsKey, error);
-    return error;
-  }
 
   private timeOffsetMs: number = 0;
 
@@ -687,24 +625,11 @@ export abstract class BaseWebsocketClient<
       ...this.WS_LOGGER_CATEGORY,
       wsKey,
     });
-    this.rejectConnectionAttempts(
-      wsKey,
-      new Error(
-        `WS connection to "${wsKey}" was closed before it finished connecting or authenticating`,
-      ),
-      false,
-    );
-    // Preserve the established rejection reason for already-sent requests.
-    this.wsStore.rejectAllDeferredPromises(wsKey, 'disconnected');
     this.setWsState(wsKey, WsConnectionStateEnum.CLOSING);
     this.clearTimers(wsKey);
 
     const ws = this.getWs(wsKey);
-    if (!ws || ws.readyState === WebSocket.CLOSED) {
-      this.onWsClose(undefined, wsKey);
-      return;
-    }
-    ws.close();
+    ws?.close();
     if (force) {
       safeTerminateWs(ws, false);
     }
@@ -734,89 +659,61 @@ export abstract class BaseWebsocketClient<
     customUrl?: string | undefined,
     throwOnError?: boolean,
   ): Promise<WSConnectedResult | undefined> {
-    return this.startConnect(wsKey, false, customUrl, throwOnError);
-  }
-
-  /**
-   * Start a connect attempt. A caller joins the pending connect promise if one exists.
-   * The automatic retry (isRetry) starts a new attempt on that same pending promise.
-   */
-  private startConnect(
-    wsKey: TWSKey,
-    isRetry: boolean,
-    customUrl?: string,
-    throwOnError?: boolean,
-  ): Promise<WSConnectedResult | undefined> {
-    if (
-      this.wsStore.isWsOpen(wsKey) &&
-      !this.wsStore.isConnectionState(wsKey, WsConnectionStateEnum.CLOSING)
-    ) {
-      return Promise.resolve({ wsKey, ws: this.wsStore.getWs(wsKey)! });
-    }
-
-    const existing = this.wsStore.getConnectionInProgressPromise(wsKey);
-    if (existing && !isRetry) {
-      return existing.promise!;
-    }
-
-    if (
-      !this.wsStore.getConnectionState(wsKey) ||
-      this.wsStore.isConnectionState(wsKey, WsConnectionStateEnum.CLOSING)
-    ) {
-      this.setWsState(wsKey, WsConnectionStateEnum.CONNECTING);
-    }
-    const deferred = this.wsStore.createConnectionInProgressPromise(
-      wsKey,
-      false,
-    );
-
-    // Return the shared promise immediately, so close() can cancel URL resolution too.
-    void this.startConnectionAttempt(
-      wsKey,
-      deferred,
-      customUrl,
-      throwOnError,
-    ).catch((error) => this.emitAsyncException(wsKey, error));
-
-    return deferred.promise!;
-  }
-
-  private async startConnectionAttempt(
-    wsKey: TWSKey,
-    deferred: DeferredPromise<WSConnectedResult>,
-    customUrl?: string,
-    throwOnError?: boolean,
-  ): Promise<void> {
-    // close() removes the store entry and its promises, so a changed promise means this attempt was cancelled.
-    const isCancelled = () =>
-      this.wsStore.getConnectionInProgressPromise(wsKey) !== deferred;
     try {
-      const url = customUrl || (await this.getWsUrl(wsKey));
-      if (isCancelled()) {
-        return;
+      if (this.wsStore.isWsOpen(wsKey)) {
+        this.logger.error(
+          'Refused to connect to ws with existing active connection',
+          { ...this.WS_LOGGER_CATEGORY, wsKey },
+        );
+        return { wsKey, ws: this.wsStore.getWs(wsKey)! };
       }
-      const ws = this.connectToWsUrl(url, wsKey);
-      this.wsStore.setWs(wsKey, ws);
+
+      if (
+        this.wsStore.isConnectionState(wsKey, WsConnectionStateEnum.CONNECTING)
+      ) {
+        this.logger.error(
+          'Refused to connect to ws, connection attempt already active',
+          { ...this.WS_LOGGER_CATEGORY, wsKey },
+        );
+        return this.wsStore.getConnectionInProgressPromise(wsKey)?.promise;
+      }
+
+      if (
+        !this.wsStore.getConnectionState(wsKey) ||
+        this.wsStore.isConnectionState(wsKey, WsConnectionStateEnum.INITIAL)
+      ) {
+        this.setWsState(wsKey, WsConnectionStateEnum.CONNECTING);
+      }
+
+      if (!this.wsStore.getConnectionInProgressPromise(wsKey)) {
+        this.wsStore.createConnectionInProgressPromise(wsKey, false);
+      }
+
+      try {
+        const url = customUrl || (await this.getWsUrl(wsKey));
+        const ws = this.connectToWsUrl(url, wsKey);
+
+        this.wsStore.setWs(wsKey, ws);
+      } catch (e) {
+        this.logger.error('Exception fetching WS URL', e);
+        throw e;
+      }
     } catch (err) {
-      if (isCancelled()) {
-        return;
-      }
       const canRetry = this.parseWsError('Connection failed', err, wsKey);
-      // Error listeners can close the connection synchronously.
-      if (isCancelled()) {
-        return;
-      }
-      this.rejectConnectionAttempts(
-        wsKey,
-        err instanceof Error
-          ? err
-          : new Error(`WS connection to "${wsKey}" failed: ${err}`),
-        canRetry && !throwOnError,
-      );
       if (canRetry) {
         this.reconnectWithDelay(wsKey, this.options.reconnectTimeout!);
+      } else {
+        this.logger.info(
+          'Preventing retry due to error type to prevent deadlock',
+        );
+      }
+
+      if (throwOnError) {
+        throw err;
       }
     }
+
+    return this.wsStore.getConnectionInProgressPromise(wsKey)?.promise;
   }
 
   private connectToWsUrl(url: string, wsKey: TWSKey): WebSocket {
@@ -856,26 +753,11 @@ export abstract class BaseWebsocketClient<
       finalWsOptions,
     );
 
-    ws.onopen = (event: any) => {
-      if (!this.isCurrentWs(wsKey, ws)) {
-        ws.close();
-        return;
-      }
-      void this.onWsOpen(event, wsKey, url, ws).catch((error) =>
-        this.emitAsyncException(wsKey, error),
-      );
-    };
-    ws.onmessage = (event: any) => {
-      if (this.isCurrentWs(wsKey, ws)) this.onWsMessage(event, wsKey, ws);
-    };
-    ws.onerror = (event: any) => {
-      if (this.isCurrentWs(wsKey, ws)) {
-        this.parseWsError('Websocket onWsError', event, wsKey);
-      }
-    };
-    ws.onclose = (event: any) => {
-      if (this.wsStore.getWs(wsKey) === ws) this.onWsClose(event, wsKey);
-    };
+    ws.onopen = (event: any) => this.onWsOpen(event, wsKey, url, ws);
+    ws.onmessage = (event: any) => this.onWsMessage(event, wsKey, ws);
+    ws.onerror = (event: any) =>
+      this.parseWsError('Websocket onWsError', event, wsKey);
+    ws.onclose = (event: any) => this.onWsClose(event, wsKey);
 
     ws.wsKey = wsKey;
 
@@ -947,44 +829,43 @@ export abstract class BaseWebsocketClient<
     wsKey: TWSKey,
     eventToAuth?: object,
   ): Promise<unknown> {
-    const existing = this.wsStore.getAuthenticationInProgressPromise(wsKey);
-    if (existing) return existing.promise;
+    try {
+      this.logger.trace('Sending auth request...', {
+        ...this.WS_LOGGER_CATEGORY,
+        wsKey,
+        eventToAuth,
+      });
 
-    const deferred = this.wsStore.createAuthenticationInProgressPromise(
-      wsKey,
-      false,
-    );
-    const isCurrent = () =>
-      this.wsStore.getAuthenticationInProgressPromise(wsKey) === deferred;
+      await this.assertIsConnected(wsKey);
 
-    void (async () => {
-      try {
-        await this.assertIsConnected(wsKey);
-        if (!isCurrent()) return;
-        const request = await this.getWsAuthRequestEvent(wsKey, eventToAuth);
-        if (!isCurrent()) return;
-        if (!request) {
-          this.wsStore.get(wsKey, true).isAuthenticated = true;
-          deferred.resolve?.({
-            wsKey,
-            ws: this.wsStore.getWs(wsKey)!,
-            event: undefined,
-          });
-          this.wsStore.removeAuthenticationInProgressPromise(wsKey);
-          return;
-        }
-        if (request !== 'waitForEvent') {
-          this.tryWsSend(
-            wsKey,
-            typeof request === 'string' ? request : JSON.stringify(request),
-            true,
-          );
-        }
-      } catch (error) {
-        if (isCurrent()) this.rejectAuthentication(wsKey, error);
+      // If not required, this won't return anything
+      const request = await this.getWsAuthRequestEvent(wsKey, eventToAuth);
+      if (!request) {
+        // Short-circuit this for the next time it's called
+        const wsState = this.wsStore.get(wsKey, true);
+        wsState.isAuthenticated = true;
+        return;
       }
-    })().catch((error) => this.emitAsyncException(wsKey, error));
-    return deferred.promise;
+
+      if (!this.wsStore.getAuthenticationInProgressPromise(wsKey)) {
+        this.wsStore.createAuthenticationInProgressPromise(wsKey, false);
+      }
+
+      if (request === 'waitForEvent') {
+        return this.wsStore.getAuthenticationInProgressPromise(wsKey)?.promise;
+      }
+
+      // console.log('ws auth req', request);
+
+      this.tryWsSend(
+        wsKey,
+        typeof request === 'string' ? request : JSON.stringify(request),
+      );
+
+      return this.wsStore.getAuthenticationInProgressPromise(wsKey)?.promise;
+    } catch (e) {
+      this.logger.trace(e, { ...this.WS_LOGGER_CATEGORY, wsKey });
+    }
   }
 
   private reconnectWithDelay(wsKey: TWSKey, connectionDelayMs: number) {
@@ -1012,18 +893,14 @@ export abstract class BaseWebsocketClient<
       if (this.isCustomReconnectionNeeded(wsKey)) {
         this.wsStore.delete(wsKey);
 
-        return this.triggerCustomReconnectionWorkflow(wsKey).catch((error) =>
-          this.emitAsyncException(wsKey, error),
-        );
+        return this.triggerCustomReconnectionWorkflow(wsKey);
       }
 
       this.logger.info('Reconnecting to websocket now', {
         ...this.WS_LOGGER_CATEGORY,
         wsKey,
       });
-      void this.startConnect(wsKey, true).catch((error) =>
-        this.emitAsyncException(wsKey, error),
-      );
+      this.connect(wsKey);
     }, connectionDelayMs);
   }
 
@@ -1347,10 +1224,6 @@ export abstract class BaseWebsocketClient<
       this.emit('reconnected', { wsKey, event, wsUrl: url, ws });
     }
 
-    if (!this.isCurrentWs(wsKey, ws)) {
-      ws.close();
-      return;
-    }
     this.setWsState(wsKey, WsConnectionStateEnum.CONNECTED);
 
     this.logger.trace('Enabled ping timer', {
@@ -1401,7 +1274,6 @@ export abstract class BaseWebsocketClient<
    * This method is called to act when the connection is ready. Use `requireConnectionReadyConfirmation` to control how this is called.
    */
   private async onWsReadyForEvents(wsKey: TWSKey) {
-    const ws = this.wsStore.getWs(wsKey);
     this.resolveConnectionInProgressPromise(wsKey);
     this.wsStore.removeConnectingInProgressPromise(wsKey);
 
@@ -1412,8 +1284,6 @@ export abstract class BaseWebsocketClient<
     ) {
       await this.assertIsAuthenticated(wsKey);
     }
-
-    if (!this.isCurrentWs(wsKey, ws)) return;
 
     // Reconnect to topics known before it connected
     const { privateReqs, publicReqs } = this.sortTopicRequestsIntoPublicPrivate(
@@ -1430,7 +1300,6 @@ export abstract class BaseWebsocketClient<
         publicReqs,
         e,
       );
-      this.emitAsyncException(wsKey, e);
     }
 
     // Request sub to private topics, if auth on connect isn't needed
@@ -1439,14 +1308,13 @@ export abstract class BaseWebsocketClient<
       !this.isAuthOnConnectWsKey(wsKey)
     ) {
       try {
-        await this.requestSubscribeTopics(wsKey, privateReqs);
+        this.requestSubscribeTopics(wsKey, privateReqs);
       } catch (e) {
         this.logger.error(
           `onWsOpen(): exception in private requestSubscribeTopics(${wsKey}: `,
           privateReqs,
           e,
         );
-        this.emitAsyncException(wsKey, e);
       }
     }
   }
@@ -1492,9 +1360,7 @@ export abstract class BaseWebsocketClient<
       );
 
       if (privateTopics.length) {
-        void this.subscribeTopicsForWsKey(privateTopics, wsKey).catch((error) =>
-          this.emitAsyncException(wsKey, error),
-        );
+        this.subscribeTopicsForWsKey(privateTopics, wsKey);
       }
     }
 
@@ -1603,9 +1469,7 @@ export abstract class BaseWebsocketClient<
             }
 
             this.emit('response', emittableFinalEvent);
-            void this.onWsReadyForEvents(wsKey).catch((error) =>
-              this.emitAsyncException(wsKey, error),
-            );
+            this.onWsReadyForEvents(wsKey);
             continue;
           }
 
@@ -1618,9 +1482,7 @@ export abstract class BaseWebsocketClient<
                 wsKey,
               },
             );
-            void this.sendAuthRequest(wsKey, emittable.event).catch((error) =>
-              this.emitAsyncException(wsKey, error),
-            );
+            this.sendAuthRequest(wsKey, emittable.event);
             continue;
           }
 
@@ -1631,7 +1493,6 @@ export abstract class BaseWebsocketClient<
               emittable,
             });
             this.emit(emittable.eventType, emittableFinalEvent);
-            if (!this.isCurrentWs(wsKey, ws)) continue;
             this.onWsAuthenticated(wsKey, emittable.event);
             continue;
           }
@@ -1682,18 +1543,12 @@ export abstract class BaseWebsocketClient<
       wsKey,
     });
 
-    this.clearTimers(wsKey);
-    const willRetry =
-      this.wsStore.getConnectionState(wsKey) !== WsConnectionStateEnum.CLOSING;
-    this.rejectConnectionAttempts(
-      wsKey,
-      new Error(
-        `WS connection to "${wsKey}" closed before connecting or authenticating completed`,
-      ),
-      willRetry,
-    );
+    const wsState = this.wsStore.get(wsKey, true);
+    wsState.isAuthenticated = false;
 
-    if (willRetry) {
+    const wsConnectionState = this.wsStore.getConnectionState(wsKey);
+
+    if (wsConnectionState !== WsConnectionStateEnum.CLOSING) {
       // unintentional close, attempt recovery
       this.logger.trace(
         `onWsClose(${wsKey}): rejecting all deferred promises...`,
