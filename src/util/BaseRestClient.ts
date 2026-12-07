@@ -1,5 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import axios, { AxiosRequestConfig, AxiosResponse, Method } from 'axios';
+import axios, {
+  AxiosError,
+  AxiosRequestConfig,
+  AxiosResponse,
+  Method,
+} from 'axios';
 // NOTE: https.Agent is Node.js-only and not available in browser environments
 // Browser builds (via webpack) exclude this module - see webpack.config.js fallback settings
 import https from 'https';
@@ -499,11 +504,12 @@ export default abstract class BaseRestClient {
         throw e;
       }
 
-      // request made but no response received
-      throw Object.assign(new Error(e.message), {
-        code: e.code,
-        name: e.name,
-        stack: e.stack,
+      // request made but no response received.
+      // Throw a fresh AxiosError so axios.isAxiosError() still holds, without
+      // the original config, request or cause (signed headers, keys, URLs).
+      const redactedError = new AxiosError(e.message, e.code);
+      redactedError.stack = e.stack;
+      throw Object.assign(redactedError, {
         requestOptions: this.getDiagnosticRequestOptions(),
       });
     }
