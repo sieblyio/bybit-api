@@ -155,9 +155,16 @@ export interface WSClientConfigurableOptions {
   /**
    * Default: false.
    *
-   * When enabled, any calls to the subscribe method will return a promise.
-   * Note: internally, subscription requests are sent in batches. This may not behave as expected when
-   * subscribing to a large number of topics, especially if you are not yet connected when subscribing.
+   * When enabled, subscribeV5() promises wait for server confirmation of all
+   * requested batches only if already connected (and authenticated for private topics).
+   * Otherwise, they resolve on connection when opening a new connection, or
+   * immediately when queued during connection/authentication, before confirmation.
+   * When disabled, requests on a ready connection resolve after sending.
+   * subscribeV5() returns an array of promises; await Promise.all(...) to await them.
+   * subscribe() always returns void, regardless of this option.
+   * For confirmation in all connection states, register a 'response' listener
+   * before subscribing and use isTopicSubscriptionSuccess; handle 'exception' events
+   * for errors. This option does not change connection/authentication queue timing.
    */
   promiseSubscribeRequests?: boolean;
 

@@ -55,10 +55,17 @@ export interface WSAPIRequestFlags {
   authIsOptional?: boolean | undefined;
 }
 
-export class WebsocketClient extends BaseWebsocketClient<
+export class WebsocketClient<TUpdate = any> extends BaseWebsocketClient<
   WsKey,
   WsRequestOperationBybit<WsTopic>
 > {
+  /** Opt in to a topic-discriminated update union; existing listeners default to any. */
+  declare on: ((
+    event: 'update',
+    listener: (event: TUpdate & { wsKey: WsKey }) => void,
+  ) => this) &
+    BaseWebsocketClient<WsKey, WsRequestOperationBybit<WsTopic>>['on'];
+
   constructor(options?: WSClientConfigurableOptions, logger?: DefaultLogger) {
     super({ ...options, wsLoggerCategory: WS_LOGGER_CATEGORY_ID }, logger);
   }
@@ -114,6 +121,18 @@ export class WebsocketClient extends BaseWebsocketClient<
 
   /**
    * Subscribe to V5 topics & track/persist them.
+   *
+   * Returns an array of promises; use Promise.all(...) to await them.
+   * If a connection must be opened, its promise resolves on connection, before
+   * authentication or subscription confirmation. Requests queued during connection
+   * or authentication resolve immediately, without waiting for confirmation.
+   * On an already connected (and, for private topics, authenticated) connection,
+   * promises resolve after sending, or after all requested batches are confirmed
+   * if promiseSubscribeRequests is enabled. Already tracked topics are skipped.
+   * Register a 'response' listener before subscribing and use
+   * isTopicSubscriptionSuccess to detect server confirmation; handle 'exception'
+   * events for errors. Enabling promiseSubscribeRequests does not change queue timing.
+   *
    * @param wsTopics - topic or list of topics
    * @param category - the API category this topic is for (e.g. "linear", or "event" for Event Contract public topics).
    * The value is only important when connecting to public topics and will be ignored for private topics.
@@ -258,6 +277,12 @@ export class WebsocketClient extends BaseWebsocketClient<
    * - Resubscribe after network issues is automatic.
    *
    * Call `unsubscribe(topics)` to remove topics
+   *
+   * Returns void, including when promiseSubscribeRequests is enabled; awaiting
+   * subscribe() does not wait for connection, authentication or confirmation.
+   * Register a 'response' listener before subscribing and use
+   * isTopicSubscriptionSuccess to detect server confirmation; handle 'exception'
+   * events for errors. For promises, use subscribeV5() and see its timing notes.
    */
   public subscribe(
     requests:
@@ -334,9 +359,17 @@ export class WebsocketClient extends BaseWebsocketClient<
    * WS API Documentation for list of operations and parameters:
    * https://bybit-exchange.github.io/docs/v5/websocket/trade/guideline
    *
-   * Returned promise is rejected if:
-   * - an exception is detected in the reply, OR
-   * - the connection disconnects for any reason (even if automatic reconnect will happen).
+   * Missing credentials reject with an Error before opening a connection.
+   * In demo trading mode, commands use the demo private WebSocket endpoint.
+   * Exchange command failures reject with a plain object containing retCode, retMsg,
+   * op, reqId, wsKey and request (the submitted request); they are not Error instances.
+   * Connection loss after sending rejects with an Error, even if reconnect will happen.
+   *
+   * Known limitation: a request waiting for connection/authentication can remain pending
+   * after rejected authentication or an intentional close()/closeAll(). The exception
+   * event reports auth failures; applications should apply their own timeout/cancellation.
+   *
+   * @see https://github.com/sieblyio/bybit-api/blob/master/examples/Websocket/WS-API/ws-api-raw-promises.ts
    *
    * Authentication is automatic. If you didn't request authentication yourself, there might
    * be a small delay after your first request, while the SDK automatically authenticates.
@@ -346,7 +379,7 @@ export class WebsocketClient extends BaseWebsocketClient<
    * @param operation - The command being sent, e.g. "order.create" to submit a new order.
    * @param params - Any request parameters for the command. E.g. `OrderParamsV5` to submit a new
    * order. Only send parameters for the request body. Everything else is automatically handled.
-   * @returns Promise - tries to resolve with async WS API response. Rejects if disconnected or exception is seen in async WS API response
+   * @returns Promise resolving with the WS API response; see rejection shapes and limitations above.
    */
 
   // This overload allows the caller to omit the 3rd param, if it isn't required
@@ -398,6 +431,12 @@ export class WebsocketClient extends BaseWebsocketClient<
     params: TWSParams,
     requestFlags?: WSAPIRequestFlags,
   ): Promise<WsAPIOperationResponseMap[TWSOperation]> {
+    if (!this.options.key || !this.options.secret) {
+      throw new Error(
+        'Cannot send WS API requests: missing API key or secret in config.',
+      );
+    }
+
     this.logger.trace(`sendWSAPIRequest(): assert "${wsKey}" is connected`);
     await this.assertIsConnected(wsKey);
     this.logger.trace('sendWSAPIRequest()->assertIsConnected() ok');
@@ -880,7 +919,15 @@ export class WebsocketClient extends BaseWebsocketClient<
       // Messages that are a "reply" to a request/command (e.g. subscribe to these topics) typically include the "op" property
       if (typeof eventOperation === 'string') {
         // Failed request
-        if (parsed.success === false) {
+        if (
+          parsed.success === false ||
+          (eventOperation === 'auth' &&
+            parsed.retCode !== undefined &&
+            parsed.retCode !== 0)
+        ) {
+          if (eventOperation === 'auth') {
+            this.getWsStore().get(wsKey, true).isAuthenticated = false;
+          }
           results.push({
             eventType: 'exception',
             event: parsed,

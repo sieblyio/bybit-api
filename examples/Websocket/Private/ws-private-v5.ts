@@ -1,8 +1,13 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
-import { DefaultLogger, WebsocketClient, WS_KEY_MAP } from '../../../src';
+import {
+  DefaultLogger,
+  isTopicSubscriptionSuccess,
+  WebsocketClient,
+  WS_KEY_MAP,
+} from '../../../src';
 
 // or
-// import { DefaultLogger, WS_KEY_MAP, WebsocketClient } from 'bybit-api';
+// import { DefaultLogger, isTopicSubscriptionSuccess, WS_KEY_MAP, WebsocketClient } from 'bybit-api';
 
 // Create & inject a custom logger to enable the trace logging level (empty function)
 const logger = {
@@ -42,6 +47,9 @@ wsClient.on('open', (data) => {
 });
 wsClient.on('response', (data) => {
   console.log('log response: ', JSON.stringify(data, null, 2));
+  if (isTopicSubscriptionSuccess(data)) {
+    console.log('subscription confirmed: ', JSON.stringify(data, null, 2));
+  }
 });
 wsClient.on('reconnect', ({ wsKey }) => {
   console.log('ws automatically reconnecting.... ', wsKey);
@@ -49,12 +57,12 @@ wsClient.on('reconnect', ({ wsKey }) => {
 wsClient.on('reconnected', (data) => {
   console.log('ws has reconnected ', data?.wsKey);
 });
-// wsClient.on('exception', (data) => {
-//   console.error('ws exception: ', data);
-// });
+wsClient.on('exception', (data) => {
+  console.error('ws exception: ', data);
+});
 
 /**
- * For private V5 topics, us the subscribeV5() method on the ws client or use the original subscribe() method.
+ * For private V5 topics, use the subscribeV5() method on the ws client or use the original subscribe() method.
  *
  * Note: for private endpoints the "category" field is ignored since there is only one private endpoint
  * (compared to one public one per category).
