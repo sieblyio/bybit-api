@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BTC/USDT · hourly spot volume</title>
+    <style>
+      body { max-width: 72rem; margin: 1rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; }
+      h1 { font-size: 1.3rem; }
+      input, select { max-width: 100%; font: inherit; }
+      #chart { height: clamp(340px, 65vh, 720px); }
+    </style>
+  </head>
+  <body>
+    <h1>BTC/USDT · hourly spot volume</h1>
+    <label><input type="checkbox" id="closed" checked> Completed hours only</label>
+    <p id="status" role="status"></p>
+    <p>Volume is in BTC. The distribution within each hour is estimated from OHLCV.</p>
+    <div id="chart"></div>
+
+    <script type="module">
+      import { createDingerChart } from 'dinger-charts';
+      import 'dinger-charts/style.css';
+      import bars from './bars.json';
+
+      const chart = createDingerChart(document.querySelector('#chart'), {
+        view: 'cells', priceUnit: 'USDT', volumeUnit: 'BTC', timeZone: 'UTC',
+      });
+      const closed = document.querySelector('#closed');
+      function showBars() {
+        const visible = closed.checked ? bars.filter(bar => bar.closed) : bars;
+        chart.setData(visible).fitContent();
+        document.querySelector('#status').textContent = visible.length + ' hourly candles (UTC)';
+      }
+      closed.addEventListener('change', showBars);
+      showBars();
+    </script>
+  </body>
+</html>
