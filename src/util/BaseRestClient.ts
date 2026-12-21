@@ -1,5 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import axios, { AxiosRequestConfig, AxiosResponse, Method } from 'axios';
+import axios, {
+  AxiosError,
+  AxiosRequestConfig,
+  AxiosResponse,
+  Method,
+} from 'axios';
 // NOTE: https.Agent is Node.js-only and not available in browser environments
 // Browser builds (via webpack) exclude this module - see webpack.config.js fallback settings
 import https from 'https';
@@ -7,12 +12,15 @@ import https from 'https';
 import {
   APIID,
   APIIDEU,
+  assertCustomFetchFnParamsSupported,
+  CustomFetchFnResult,
   getRestBaseUrl,
   isEUAPIRegion,
   parseRateLimitHeaders,
   RestCallOptions,
   RestClientOptions,
   RestClientType,
+  sendCustomFetchFn,
   serializeParams,
 } from './requestUtils';
 import {
@@ -148,13 +156,16 @@ export default abstract class BaseRestClient {
       ...restOptions,
     };
 
+    const hasCustomFetchFn = typeof this.options.customFetchFn === 'function';
     this.globalRequestOptions = {
       // in ms == 5 minutes by default
       timeout: 1000 * 60 * 5,
       // custom request options based on axios specs - see: https://github.com/axios/axios#request-config
-      ...networkOptions,
+      ...(hasCustomFetchFn
+        ? { timeout: networkOptions.timeout ?? 1000 * 60 * 5 }
+        : networkOptions),
       headers: {
-        ...networkOptions.headers,
+        ...(hasCustomFetchFn ? undefined : networkOptions.headers),
         'x-referer': isEUAPIRegion(this.options) ? APIIDEU : APIID,
         ...(this.options.apiRegion === 'HK'
           ? { 'x-refer-site-id': 'HKG' }
@@ -169,7 +180,7 @@ export default abstract class BaseRestClient {
     // NOTE: This is Node.js-only functionality. In browser environments, this code is skipped
     // as the 'https' module is excluded via webpack fallback configuration.
     // Browser connection pooling is handled automatically by the browser itself.
-    if (this.options.keepAlive) {
+    if (this.options.keepAlive && !hasCustomFetchFn) {
       // Extract existing https agent parameters, if provided, to prevent the keepAlive flag from overwriting
       // an existing https agent completely
       const existingHttpsAgent = this.globalRequestOptions.httpsAgent as
@@ -391,6 +402,10 @@ export default abstract class BaseRestClient {
       endpoint.startsWith('/') ? '' : '/',
     );
 
+    if (typeof this.options.customFetchFn === 'function') {
+      assertCustomFetchFnParamsSupported(params);
+    }
+
     // Build a request and handle signature process
     const options = await this.buildRequest(
       method,
@@ -411,8 +426,39 @@ export default abstract class BaseRestClient {
       );
     }
 
-    // Dispatch request
-    return axios(options)
+    let request: Promise<CustomFetchFnResult | AxiosResponse>;
+    if (typeof this.options.customFetchFn === 'function') {
+      const fetchFn = this.options.customFetchFn;
+      const headers = { ...options.headers };
+      if (
+        options.data !== undefined &&
+        !Object.entries(headers).some(
+          ([key, value]) =>
+            key.toLowerCase() === 'content-type' && value != null,
+        )
+      ) {
+        headers['content-type'] = 'application/json';
+      }
+
+      // Await fetch outside the parsing catch so caller-supplied errors retain identity.
+      const response = await sendCustomFetchFn(fetchFn, {
+        url: axios.getUri({ url: options.url, params: options.params }),
+        method: options.method,
+        headers,
+        data: options.data,
+        timeout: options.timeout,
+      });
+      if (response.status < 200 || response.status >= 300) {
+        this.parseException({
+          response,
+          message: `Request failed with status code ${response.status}`,
+        });
+      }
+      request = Promise.resolve(response);
+    } else {
+      request = axios(options);
+    }
+    return request
       .then((response) => {
         if (response.status == 200) {
           const perAPIRateLimits = this.options.parseAPIRateLimits
@@ -453,8 +499,19 @@ export default abstract class BaseRestClient {
         throw e.message;
       }
 
-      // request made but no response received
-      throw e;
+      // Exchange result objects (e.g. retCode != 0) and other non-axios values pass through untouched
+      if (!axios.isAxiosError(e)) {
+        throw e;
+      }
+
+      // request made but no response received.
+      // Throw a fresh AxiosError so axios.isAxiosError() still holds, without
+      // the original config, request or cause (signed headers, keys, URLs).
+      const redactedError = new AxiosError(e.message, e.code);
+      redactedError.stack = e.stack;
+      throw Object.assign(redactedError, {
+        requestOptions: this.getDiagnosticRequestOptions(),
+      });
     }
 
     // The request was made and the server responded with a status code
@@ -465,7 +522,29 @@ export default abstract class BaseRestClient {
       message: response.statusText,
       body: response.data,
       headers: response.headers,
-      requestOptions: this.options,
+      requestOptions: this.getDiagnosticRequestOptions(),
+    };
+  }
+
+  private getDiagnosticRequestOptions() {
+    // Only include known diagnostic settings. Credentials, custom signers,
+    // URLs (which may contain credentials), and unknown options must not leak.
+    return {
+      testnet: this.options.testnet,
+      demoTrading: this.options.demoTrading,
+      recv_window: this.options.recv_window,
+      enable_time_sync: this.options.enable_time_sync,
+      keepAlive: this.options.keepAlive,
+      keepAliveMsecs: this.options.keepAliveMsecs,
+      sync_interval_ms: this.options.sync_interval_ms,
+      syncTimeBeforePrivateRequests: this.options.syncTimeBeforePrivateRequests,
+      strict_param_validation: this.options.strict_param_validation,
+      encodeSerialisedValues: this.options.encodeSerialisedValues,
+      apiRegion: this.options.apiRegion,
+      parse_exceptions: this.options.parse_exceptions,
+      parseAPIRateLimits: this.options.parseAPIRateLimits,
+      throwOnFailedRateLimitParse: this.options.throwOnFailedRateLimitParse,
+      throwExceptions: this.options.throwExceptions,
     };
   }
 

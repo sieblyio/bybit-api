@@ -590,6 +590,9 @@ export interface WSGreeksV5 {
 
 export type WSGreeksEventV5 = WSPrivateTopicEventV5<'greeks', WSGreeksV5[]>;
 
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
 export interface WSSpreadOrderV5 {
   category: 'combination' | 'spot_leg' | 'future_leg';
   symbol: string;
@@ -619,11 +622,17 @@ export interface WSSpreadOrderV5 {
   cumFeeDetail?: Record<string, string>; // Cumulative trading fee details instead of cumExecFee and feeCurrency
 }
 
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
 export type WSSpreadOrderEventV5 = WSPrivateTopicEventV5<
   'spread.order',
   WSSpreadOrderV5[]
 >;
 
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
 export interface WSSpreadExecutionV5 {
   category: 'combination' | 'spot_leg' | 'future_leg';
   symbol: string;
@@ -654,6 +663,9 @@ export interface WSSpreadExecutionV5 {
   seq: number;
 }
 
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
 export type WSSpreadExecutionEventV5 = WSPrivateTopicEventV5<
   'spread.execution',
   WSSpreadExecutionV5[]

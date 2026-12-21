@@ -1,3 +1,6 @@
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
 export interface SpreadInstrumentInfoV5 {
   symbol: string;
   contractType: 'FundingRateArb' | 'CarryTrade' | 'FutureSpread' | 'PerpBasis';
@@ -19,6 +22,9 @@ export interface SpreadInstrumentInfoV5 {
   }[];
 }
 
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
 export interface SpreadOrderbookResponseV5 {
   s: string; // Symbol
   b: [string, string][]; // Bids array [price, size]
@@ -29,6 +35,9 @@ export interface SpreadOrderbookResponseV5 {
   cts: number; // Cross timestamp
 }
 
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
 export interface SpreadTickerV5 {
   symbol: string; // Spread combination symbol name
   bidPrice: string; // Bid 1 price
@@ -42,6 +51,9 @@ export interface SpreadTickerV5 {
   volume24h: string; // Volume for 24h
 }
 
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
 export interface SpreadRecentTradeV5 {
   execId: string; // Execution ID
   symbol: string; // Spread combination symbol name
@@ -52,6 +64,9 @@ export interface SpreadRecentTradeV5 {
   seq?: string;
 }
 
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
 export interface SpreadOpenOrderV5 {
   symbol: string;
   baseCoin: string;
@@ -69,6 +84,9 @@ export interface SpreadOpenOrderV5 {
   updatedTime: string;
 }
 
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
 export interface SpreadOrderHistoryV5 {
   symbol: string;
   orderType: 'Market' | 'Limit';
@@ -99,6 +117,9 @@ export interface SpreadOrderHistoryV5 {
   cumFeeDetail?: Record<string, string>; // Cumulative trading fee details instead of cumExecFee
 }
 
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
 export interface SpreadTradeLegV5 {
   symbol: string;
   side: 'Buy' | 'Sell';
@@ -113,6 +134,9 @@ export interface SpreadTradeLegV5 {
   execId: string;
 }
 
+/**
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
 export interface SpreadTradeV5 {
   symbol: string;
   orderLinkId: string;
@@ -127,7 +151,10 @@ export interface SpreadTradeV5 {
   extraFees: string;
 }
 
-/** GET /v5/spread/max-qty */
+/**
+ * GET /v5/spread/max-qty
+ * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
+ */
 export interface SpreadMaxQtyResultV5 {
   /** Maximum order quantity (available balance for the spread order). */
   ab: string;

@@ -795,6 +795,7 @@ export class RestClientV5 extends BaseRestClient {
 
   /**
    * Get Spread Instruments Info
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
   getSpreadInstrumentsInfo(params?: GetSpreadInstrumentsInfoParamsV5): Promise<
     APIResponseV3WithTime<{
@@ -807,6 +808,7 @@ export class RestClientV5 extends BaseRestClient {
 
   /**
    * Get Spread Orderbook
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
   getSpreadOrderbook(params: {
     symbol: string;
@@ -817,6 +819,7 @@ export class RestClientV5 extends BaseRestClient {
 
   /**
    * Get Spread Tickers
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
   getSpreadTickers(params: { symbol: string }): Promise<
     APIResponseV3WithTime<{
@@ -828,6 +831,7 @@ export class RestClientV5 extends BaseRestClient {
 
   /**
    * Get Spread Public Recent Trades
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
   getSpreadRecentTrades(params: { symbol: string; limit?: number }): Promise<
     APIResponseV3WithTime<{
@@ -840,6 +844,7 @@ export class RestClientV5 extends BaseRestClient {
   /**
    * Get Spread Max Qty
    * Max order quantity (available balance) for a spread order at a given side and price.
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
   getSpreadMaxQty(
     params: GetSpreadMaxQtyParamsV5,
@@ -849,6 +854,7 @@ export class RestClientV5 extends BaseRestClient {
 
   /**
    * Create Spread Order
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
   submitSpreadOrder(params: SubmitSpreadOrderParamsV5): Promise<
     APIResponseV3WithTime<{
@@ -862,6 +868,7 @@ export class RestClientV5 extends BaseRestClient {
   /**
    * Amend Spread Order
    * You can only modify unfilled or partially filled orders.
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
   amendSpreadOrder(params: AmendSpreadOrderParamsV5): Promise<
     APIResponseV3WithTime<{
@@ -874,6 +881,7 @@ export class RestClientV5 extends BaseRestClient {
 
   /**
    * Cancel Spread Order
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
   cancelSpreadOrder(params: {
     orderId?: string;
@@ -892,6 +900,7 @@ export class RestClientV5 extends BaseRestClient {
    *
    * When a symbol is specified, all orders for that symbol will be canceled regardless of the cancelAll field.
    * When symbol is not specified and cancelAll=true, all orders, regardless of the symbol, will be canceled.
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
   cancelAllSpreadOrders(params?: {
     symbol?: string;
@@ -911,6 +920,7 @@ export class RestClientV5 extends BaseRestClient {
   /**
    * Get Spread Open Orders
    * Query unfilled or partially filled orders in real-time.
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
   getSpreadOpenOrders(params?: GetSpreadOpenOrdersParamsV5): Promise<
     APIResponseV3WithTime<{
@@ -933,6 +943,7 @@ export class RestClientV5 extends BaseRestClient {
    *   Undocumented in the endpoint parameter table; confirmed by Bybit's API announcement.
    * @see https://t.me/Bybit_API_Announcements/464
    * @see https://t.me/Bybit_API_Announcements/468
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
   getSpreadOrderHistory(params?: GetSpreadOrderHistoryParamsV5): Promise<
     APIResponseV3WithTime<{
@@ -949,6 +960,7 @@ export class RestClientV5 extends BaseRestClient {
    * Note:
    * - In self-trade cases, both the maker and taker single-leg trades will be returned in the same request
    * - Single leg executions can also be found with "execType"=FutureSpread via Get Trade History
+   * @deprecated Bybit retires Spread Trading on 1 Dec 2026; these APIs go offline on that date.
    */
   getSpreadTradeHistory(params?: GetSpreadTradeHistoryParamsV5): Promise<
     APIResponseV3WithTime<{

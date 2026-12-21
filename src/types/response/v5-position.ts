@@ -173,6 +173,7 @@ export interface MovePositionHistoryV5 {
   execFee: string;
   status: 'Processing' | 'Filled' | 'Rejected';
   execId: string;
+  reduceOnly: boolean;
   resultCode: number;
   resultMessage: string;
   createdAt: number;

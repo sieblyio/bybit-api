@@ -1,23 +1,22 @@
+export interface RFQCounterpartyV5 {
+  traderName: string; // Name of the bidder
+  deskCode: string; // Unique identification code of the quotation party
+  type: string | null; // Quoter type. LP is automated market maker, null means normal quote party
+}
+
 export interface RFQConfigV5 {
   deskCode: string; // Own deskCode, unique identification code
   maxLegs: number; // Maximum number of legs
   maxLP: number; // Maximum number of LPs selected in inquiry form
   maxActiveRfq: number; // Maximum number of unfinished inquiry orders allowed
+  rfqExpireTime: number; // Inquiry expiration time in minutes
   minLimitQtySpotOrder: number; // Spot minimum order quantity multiplier
   minLimitQtyContractOrder: number; // Contract minimum order quantity multiplier
   minLimitQtyOptionOrder: number; // Option minimum order multiplier
   strategyTypes: {
     strategyName: string; // Policy name
   }[];
-  counterparties: {
-    strategyName: string; // Policy name
-  }[];
-}
-
-export interface RFQCounterpartyV5 {
-  traderName: string; // Name of the bidder
-  deskCode: string; // Unique identification code of the quotation party
-  type: string | null; // Quoter type. LP is automated market maker, null means normal quote party
+  counterparties: RFQCounterpartyV5[];
 }
 
 export interface CreateRFQResultV5 {

@@ -121,6 +121,11 @@ export interface MovePositionParamsV5 {
     price: string;
     side: 'Buy' | 'Sell';
     qty: string;
+    /**
+     * Applies only to fromUid, for futures and options.
+     * Cancel all active orders for the symbol before moving with reduceOnly=true.
+     */
+    reduceOnly?: boolean;
   }[];
 }
 

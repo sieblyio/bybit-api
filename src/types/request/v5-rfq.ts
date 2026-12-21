@@ -1,7 +1,7 @@
 export interface RFQTransactionV5 {
   category: 'spot' | 'linear' | 'inverse' | 'option'; // Product type
   symbol: string; // Name of the trading contract
-  side: 'buy' | 'sell'; // Inquiry transaction direction
+  side: 'Buy' | 'Sell'; // Inquiry transaction direction
   qty: string; // Transaction quantity
   isLeverage?: boolean; // For spot lending, default false
 }
@@ -47,7 +47,7 @@ export interface CreateRFQQuoteParamsV5 {
 export interface ExecuteRFQQuoteParamsV5 {
   rfqId: string; // Inquiry ID
   quoteId: string; // Quotation ID
-  quoteSide: 'buy' | 'sell'; // The direction of the quote
+  quoteSide: 'Buy' | 'Sell'; // The direction of the quote
   isHedge?: boolean;
 }
 
