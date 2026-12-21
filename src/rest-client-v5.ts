@@ -749,7 +749,7 @@ export class RestClientV5 extends BaseRestClient {
     return this.getPrivate('/v5/system/status', params);
   }
 
-  getClientType() {
+  getClientType(): typeof REST_CLIENT_TYPE_ENUM.v5 {
     return REST_CLIENT_TYPE_ENUM.v5;
   }
 

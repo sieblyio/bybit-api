@@ -11,7 +11,7 @@ import BaseRestClient from './util/BaseRestClient';
  * Please update your code as soon as possible to use the V5 APIs instead.
  */
 export class SpotClientV3 extends BaseRestClient {
-  getClientType() {
+  getClientType(): typeof REST_CLIENT_TYPE_ENUM.v5 {
     // Doesn't really matter here, since the only remaining endpoint does not require auth.
     return REST_CLIENT_TYPE_ENUM.v5;
   }
