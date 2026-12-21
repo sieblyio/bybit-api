@@ -1,3 +1,5 @@
+import { OrderSideV5 } from '../shared-v5';
+
 export interface RFQCounterpartyV5 {
   traderName: string; // Name of the bidder
   deskCode: string; // Unique identification code of the quotation party
@@ -77,7 +79,7 @@ export interface CancelRFQQuoteItemV5 {
 export interface RFQLegV5 {
   category: 'linear' | 'option' | 'spot'; // Product category
   symbol: string; // The unique instrument ID
-  side: 'buy' | 'sell'; // Inquiry direction
+  side: OrderSideV5; // Inquiry direction
   qty: string; // Order quantity of the instrument
   isLeverage?: boolean; // For spot lending
 }
@@ -85,7 +87,7 @@ export interface RFQLegV5 {
 export interface RFQHedgeLegItemV5 {
   category: string;
   symbol: string;
-  side: string;
+  side: OrderSideV5;
   qty: string;
   price?: string;
 }
@@ -156,7 +158,7 @@ export interface RFQTradeLegV5 {
   category: 'linear' | 'option' | 'spot'; // Product category
   orderId: string; // Bybit order ID
   symbol: string; // The unique instrument ID
-  side: 'buy' | 'sell'; // Direction
+  side: OrderSideV5; // Direction
   price: string; // Execution price
   qty: string; // Number of executions
   isLeverage?: boolean; // For spot lending
@@ -171,7 +173,7 @@ export interface RFQTradeLegV5 {
 export interface RFQTradeV5 {
   rfqId: string; // Inquiry ID
   quoteId: string; // Completed inquiry form and executed quotation ID
-  quoteSide: 'buy' | 'sell'; // Executed quotation direction
+  quoteSide: OrderSideV5; // Executed quotation direction
   strategyType: string; // Inquiry label
   status: 'Filled' | 'Rejected'; // Status
   rfqDeskCode: string; // Unique identification code of inquiry party
@@ -184,7 +186,7 @@ export interface RFQTradeV5 {
 export interface RFQPublicTradeLegV5 {
   category: 'linear' | 'option' | 'spot'; // Product category
   symbol: string; // The unique instrument ID
-  side: 'buy' | 'sell'; // Inquiry direction
+  side: OrderSideV5; // Inquiry direction
   price: string; // Execution price
   qty: string; // Number of executions
   markPrice: string; // MarkPrice (contract) at transaction time, indexPrice for spot
@@ -226,7 +228,7 @@ export interface RFQDetailTradeLegV5 {
   category: string;
   orderId: string;
   symbol: string;
-  side: string;
+  side: OrderSideV5;
   price: string;
   qty: string;
   markPrice: string;

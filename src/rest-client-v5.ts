@@ -759,7 +759,11 @@ export class RestClientV5 extends BaseRestClient {
   }
 
   getServerTime(): Promise<
-    APIResponseV3WithTime<{ timeSecond: string; timeNano: string }>
+    APIResponseV3WithTime<{
+      timeSecond: string;
+      timeNano: string;
+      timeMicro: string;
+    }>
   > {
     return this.get('/v5/market/time');
   }
@@ -1089,6 +1093,9 @@ export class RestClientV5 extends BaseRestClient {
    * Covers: Spot / USDT contract / USDC contract / Inverse contract
    * Contract: 50-level of RPI orderbook data
    * Spot: 50-level of RPI orderbook data
+   *
+   * Bybit expects to deprecate `/v5/market/rpi_orderbook` in early 2027 as
+   * part of the RPI phase-out.
    */
   getRPIOrderbook(
     params: GetRPIOrderbookParamsV5,
@@ -2686,8 +2693,6 @@ export class RestClientV5 extends BaseRestClient {
    * CAUTION: Make sure you have whitelisted your wallet address before calling this endpoint.
    *
    * You can make an off-chain transfer if the target wallet address is from Bybit. This means that no blockchain fee will be charged.
-   *
-   * Bybit Turkey (TR) site: `transactionPurpose` is required on the request (see `WithdrawParamsV5`).
    */
   submitWithdrawal(
     params: WithdrawParamsV5,

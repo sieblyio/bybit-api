@@ -45,7 +45,11 @@ export interface OrderParamsV5 {
   slOrderType?: OrderTypeV5;
   bboSideType?: 'Queue' | 'Counterparty';
   bboLevel?: '1' | '2' | '3' | '4' | '5';
-  /** Limit IOC/FOK is supported when this is true. */
+  /**
+   * Enables RPI taker access for limit IOC/FOK orders. During the RPI phase-out,
+   * Bybit rejects orders with this set to `true` from 15 Dec 2026 for crypto
+   * and 29 Dec 2026 for TradFi (`170355` for spot, `110119` for futures).
+   */
   rpiTakerAccess?: boolean;
 }
 
@@ -85,7 +89,13 @@ export interface GetAccountOrdersParamsV5 {
   orderLinkId?: string;
   openOnly?: 0 | 1 | 2;
   orderFilter?: OrderFilterV5;
-  orderStatus?: OrderStatusV5;
+  /**
+   * A single status or a comma-separated list such as `New,PartiallyFilled`.
+   * When omitted, `Cancelled`, `Deactivated`, and `Rejected` orders are excluded.
+   * These three statuses are available only for the last 24 hours. Requesting
+   * any of them limits results to the latest 10,000 orders.
+   */
+  orderStatus?: OrderStatusV5 | (string & {});
   limit?: number;
   cursor?: string;
 }

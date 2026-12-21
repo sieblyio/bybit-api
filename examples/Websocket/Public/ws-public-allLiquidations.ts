@@ -2,6 +2,7 @@ import {
   isWsAllLiquidationEvent,
   RestClientV5,
   WebsocketClient,
+  WSLiquidationEventV5,
 } from '../../../src';
 
 // or
@@ -9,14 +10,18 @@ import {
 //   RestClientV5,
 //   WebsocketClient,
 //   isWsAllLiquidationEvent,
+//   WSLiquidationEventV5,
 // } from 'bybit-api';
 
-function onAllLiquidationEvent(event: unknown) {
-  console.log(
-    new Date(),
-    'allLiquidationEvent',
-    JSON.stringify(event, null, 2),
-  );
+function onAllLiquidationEvent(event: WSLiquidationEventV5) {
+  for (const { T, s, S, v, p } of event.data) {
+    console.log(new Date(T), 'allLiquidationEvent', {
+      symbol: s,
+      positionSide: S === 'Buy' ? 'long' : 'short',
+      size: v,
+      bankruptcyPrice: p,
+    });
+  }
 }
 
 const wsClient = new WebsocketClient({});
@@ -26,7 +31,7 @@ wsClient.on('update', (data) => {
     return onAllLiquidationEvent(data);
   }
 
-  console.log('raw unahndled message received ', JSON.stringify(data));
+  console.log('raw unhandled message received ', JSON.stringify(data));
 });
 
 wsClient.on('open', (data) => {

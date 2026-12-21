@@ -55,6 +55,11 @@ export type PovModeV5 =
 export type OrderFilterV5 = 'Order' | 'tpslOrder' | 'StopOrder';
 export type OrderSideV5 = 'Buy' | 'Sell';
 export type OrderTypeV5 = 'Market' | 'Limit';
+/**
+ * Bybit is phasing out `RPI`. Orders with `timeInForce: 'RPI'` are rejected
+ * from 15 Dec 2026 for crypto and 29 Dec 2026 for TradFi
+ * (`170355` for spot, `110119` for futures).
+ */
 export type OrderTimeInForceV5 = 'GTC' | 'IOC' | 'FOK' | 'PostOnly' | 'RPI';
 export type OrderTriggerByV5 = 'LastPrice' | 'IndexPrice' | 'MarkPrice';
 export type OCOTriggerTypeV5 =

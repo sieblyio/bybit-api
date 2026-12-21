@@ -10,6 +10,7 @@ import { WS_API_Operations, WSAPIResponse } from '../types/websockets/ws-api';
 import {
   WSAccountOrderEventV5,
   WSExecutionEventV5,
+  WSLiquidationEventV5,
   WSOrderbookEventV5,
   WSPositionEventV5,
 } from '../types/websockets/ws-events';
@@ -167,14 +168,6 @@ export function isTopicSubscriptionConfirmation(
 
 export function isWsAllLiquidationEvent(
   event: unknown,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-): event is BybitEventV5<any[]> {
-  if (!isWsEventV5(event)) {
-    return false;
-  }
-
-  if (event['topic'].startsWith('allLiquidation')) {
-    return true;
-  }
-  return false;
+): event is WSLiquidationEventV5 {
+  return isWsEventV5(event) && event.topic.startsWith('allLiquidation');
 }
