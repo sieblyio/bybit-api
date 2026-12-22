@@ -664,7 +664,7 @@ import {
   WithdrawalRecordV5,
   WithdrawParamsV5,
 } from './types';
-import { REST_CLIENT_TYPE_ENUM } from './util';
+import { REST_CLIENT_TYPE_ENUM, RestClientType } from './util';
 import BaseRestClient from './util/BaseRestClient';
 
 /**
@@ -749,7 +749,7 @@ export class RestClientV5 extends BaseRestClient {
     return this.getPrivate('/v5/system/status', params);
   }
 
-  getClientType(): typeof REST_CLIENT_TYPE_ENUM.v5 {
+  getClientType(): RestClientType {
     return REST_CLIENT_TYPE_ENUM.v5;
   }
 
