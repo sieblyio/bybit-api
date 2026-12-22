@@ -74,7 +74,7 @@ const CUSTOM_FETCH_FN_UNSUPPORTED_TAGS = [
  */
 export function assertCustomFetchFnParamsSupported(
   value: unknown,
-  seen = new WeakSet<object>(),
+  seen: WeakSet<object> = new WeakSet<object>(),
 ): void {
   if (value === null || typeof value !== 'object' || seen.has(value)) {
     return;

@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { APIResponseV3, numberInString } from './types';
-import { REST_CLIENT_TYPE_ENUM } from './util';
+import { REST_CLIENT_TYPE_ENUM, RestClientType } from './util';
 import BaseRestClient from './util/BaseRestClient';
 
 /**
@@ -11,7 +11,7 @@ import BaseRestClient from './util/BaseRestClient';
  * Please update your code as soon as possible to use the V5 APIs instead.
  */
 export class SpotClientV3 extends BaseRestClient {
-  getClientType() {
+  getClientType(): RestClientType {
     // Doesn't really matter here, since the only remaining endpoint does not require auth.
     return REST_CLIENT_TYPE_ENUM.v5;
   }

@@ -1,0 +1,22 @@
+{
+  "name": "@siebly/bybit-api",
+  "version": "4.10.1",
+  "license": "MIT",
+  "exports": "./src/index.ts",
+  "imports": {
+    "axios": "npm:axios@1.21.1",
+    "events": "node:events",
+    "http": "node:http",
+    "https": "node:https",
+    "isomorphic-ws": "npm:isomorphic-ws@5.0.0"
+  },
+  "publish": {
+    "include": [
+      "jsr.json",
+      "README.md",
+      "LICENSE.md",
+      "llms.txt",
+      "src/**/*.ts"
+    ]
+  }
+}

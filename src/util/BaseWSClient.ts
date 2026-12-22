@@ -364,7 +364,7 @@ export abstract class BaseWebsocketClient<
     params: any,
   ): Promise<unknown>;
 
-  public getTimeOffsetMs() {
+  public getTimeOffsetMs(): number {
     return this.timeOffsetMs;
   }
 
@@ -383,7 +383,7 @@ export abstract class BaseWebsocketClient<
   protected upsertPendingTopicSubscribeRequests(
     wsKey: TWSKey,
     requestData: MidflightWsRequestEvent<TWSRequestEvent>,
-  ) {
+  ): Promise<TWSRequestEvent> {
     // a unique identifier for this subscription request (e.g. csv of topics, or request id, etc)
     const requestKey = requestData.requestKey;
 
@@ -495,7 +495,9 @@ export abstract class BaseWebsocketClient<
   protected async subscribeTopicsForWsKey(
     wsTopicRequests: WsTopicRequestOrStringTopic<string>[],
     wsKey: TWSKey,
-  ) {
+  ): Promise<
+    boolean | WSConnectedResult | Awaited<TWSRequestEvent>[] | undefined
+  > {
     const normalisedTopicRequests = getNormalisedTopicRequests(wsTopicRequests);
 
     // Store topics, so future automation (post-auth, post-reconnect) has everything needed to resubscribe automatically

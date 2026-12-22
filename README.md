@@ -125,13 +125,13 @@ Our complete Bybit SDK supports all the major JavaScript runtimes. For maximum c
 
 | Runtime                    | Details                                                                                                                                                                                                                                                                                                                                                                                              |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Backend (trading bots)     | Using [Node.js and JavaScript](https://sieblyio.github.io/docs/bybit/environments/node.html), [Node.js and TypeScript](https://sieblyio.github.io/docs/bybit/environments/typescript.html), [Bun](https://sieblyio.github.io/docs/bybit/environments/bun.html), or [Deno](https://sieblyio.github.io/docs/bybit/environments/deno.html). This is the recommendation for algorithmic trading systems. |
-| Frontend / Web Development | Using [React with Vite](https://sieblyio.github.io/docs/bybit/environments/react.html) or [Vite with plain JavaScript](https://sieblyio.github.io/docs/bybit/environments/vite.html). Display REST and WebSocket prices in the browser.                                                                                                                                                              |
-| Next.js App Router         | Using the [Next.js App Router](https://sieblyio.github.io/docs/bybit/environments/next.html) to serve the price from a Route Handler running on Node.js.                                                                                                                                                                                                                                             |
-| Mobile (iOS & Android)     | Using [React Native with Expo for iOS and Android](https://sieblyio.github.io/docs/bybit/environments/expo.html). The example guides you to display the current BTCUSDT price from Bybit and stream updates over WebSockets.                                                                                                                                                                         |
-| Cloudflare Workers         | [Cloudflare Workers](https://sieblyio.github.io/docs/bybit/environments/cloudflare-workers.html). Return a public price from a Worker, with a separate example for authenticated orders.                                                                                                                                                                                                             |
+| Backend (trading bots)     | Using [Node.js and JavaScript](https://docs.siebly.com/bybit/environments/node.html), [Node.js and TypeScript](https://docs.siebly.com/bybit/environments/typescript.html), [Bun](https://docs.siebly.com/bybit/environments/bun.html), or [Deno](https://docs.siebly.com/bybit/environments/deno.html). This is the recommendation for algorithmic trading systems. |
+| Frontend / Web Development | Using [React with Vite](https://docs.siebly.com/bybit/environments/react.html) or [Vite with plain JavaScript](https://docs.siebly.com/bybit/environments/vite.html). Display REST and WebSocket prices in the browser.                                                                                                                                                              |
+| Next.js App Router         | Using the [Next.js App Router](https://docs.siebly.com/bybit/environments/next.html) to serve the price from a Route Handler running on Node.js.                                                                                                                                                                                                                                             |
+| Mobile (iOS & Android)     | Using [React Native with Expo for iOS and Android](https://docs.siebly.com/bybit/environments/expo.html). The example guides you to display the current BTCUSDT price from Bybit and stream updates over WebSockets.                                                                                                                                                                         |
+| Cloudflare Workers         | [Cloudflare Workers](https://docs.siebly.com/bybit/environments/cloudflare-workers.html). Return a public price from a Worker, with a separate example for authenticated orders.                                                                                                                                                                                                             |
 
-Refer to [runtime compatibility](https://sieblyio.github.io/docs/bybit/compatibility.html) for a complete list of runtimes that we've actively tested, including setup guides.
+Refer to [runtime compatibility](https://docs.siebly.com/bybit/compatibility.html) for a complete list of runtimes that we've actively tested, including setup guides.
 
 ## Issues & Discussion
 
@@ -167,7 +167,7 @@ Check out our JavaScript/TypeScript/Node.js SDKs & Projects:
 
 ## Documentation
 
-The [Bybit SDK documentation](https://sieblyio.github.io/docs/bybit/) covers installation, client setup, public market data, authenticated trading, and WebSocket subscriptions.
+The [Bybit SDK documentation](https://docs.siebly.com/bybit/) covers installation, client setup, public market data, authenticated trading, and WebSocket subscriptions.
 
 Most methods accept JS objects. These can be populated using parameters specified by Bybit's API documentation, or check the type definition in each class within the github repository (see table below for convenient links to each class). TypeScript is definitely recommended, but not required.
 
@@ -783,7 +783,7 @@ The npm package can be imported directly into frontend projects. You do not need
 
 ### Vite and React
 
-Use the [Vite guide](https://sieblyio.github.io/docs/bybit/environments/vite.html) or [React guide](https://sieblyio.github.io/docs/bybit/environments/react.html) for a complete public market-data project that imports `bybit-api` from npm.
+Use the [Vite guide](https://docs.siebly.com/bybit/environments/vite.html) or [React guide](https://docs.siebly.com/bybit/environments/react.html) for a complete public market-data project that imports `bybit-api` from npm.
 
 Keep the supplied bundler configuration with the example: it provides EventEmitter through the `events` package. These browser examples use public Bybit market data. Keep private keys and API credentials in a secure server-side environment and make authenticated calls there.
 
@@ -791,11 +791,11 @@ Browser REST requests also depend on Bybit's CORS policy. If a request is blocke
 
 ### Next.js and server-side requests
 
-The [Next.js guide](https://sieblyio.github.io/docs/bybit/environments/next.html) runs the SDK in a Node.js Route Handler and returns the result to the frontend. Use this pattern when requests need credentials or cannot be made directly from the browser.
+The [Next.js guide](https://docs.siebly.com/bybit/environments/next.html) runs the SDK in a Node.js Route Handler and returns the result to the frontend. Use this pattern when requests need credentials or cannot be made directly from the browser.
 
 ### React Native and Expo
 
-Follow the [Expo guide](https://sieblyio.github.io/docs/bybit/environments/expo.html) for its Metro configuration and required dependencies, including `events`, `buffer`, `https-browserify`, `stream-http` and `url`. The Metro helper maps Node-style HTTP, HTTPS and URL imports to their polyfills. Browser bundler configuration is not interchangeable with Metro configuration. The example uses public Bybit market data; keep authenticated operations on your server.
+Follow the [Expo guide](https://docs.siebly.com/bybit/environments/expo.html) for its Metro configuration and required dependencies, including `events`, `buffer`, `https-browserify`, `stream-http` and `url`. The Metro helper maps Node-style HTTP, HTTPS and URL imports to their polyfills. Browser bundler configuration is not interchangeable with Metro configuration. The example uses public Bybit market data; keep authenticated operations on your server.
 
 ### Standalone Webpack bundle
 
