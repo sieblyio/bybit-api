@@ -218,7 +218,11 @@ export default abstract class BaseRestClient {
     }
   }
 
-  get(endpoint: string, params?: any, callOptions?: RestCallOptions) {
+  get(
+    endpoint: string,
+    params?: any,
+    callOptions?: RestCallOptions,
+  ): Promise<any> {
     return this._call('GET', endpoint, params, {
       ...callOptions,
       isPublicApi: true,
@@ -226,7 +230,11 @@ export default abstract class BaseRestClient {
     });
   }
 
-  getPrivate(endpoint: string, params?: any, callOptions?: RestCallOptions) {
+  getPrivate(
+    endpoint: string,
+    params?: any,
+    callOptions?: RestCallOptions,
+  ): Promise<any> {
     return this._call('GET', endpoint, params, {
       ...callOptions,
       isPublicApi: false,
@@ -234,7 +242,11 @@ export default abstract class BaseRestClient {
     });
   }
 
-  post(endpoint: string, params?: any, callOptions?: RestCallOptions) {
+  post(
+    endpoint: string,
+    params?: any,
+    callOptions?: RestCallOptions,
+  ): Promise<any> {
     return this._call('POST', endpoint, params, {
       ...callOptions,
       isPublicApi: true,
@@ -242,7 +254,11 @@ export default abstract class BaseRestClient {
     });
   }
 
-  postPrivate(endpoint: string, params?: any, callOptions?: RestCallOptions) {
+  postPrivate(
+    endpoint: string,
+    params?: any,
+    callOptions?: RestCallOptions,
+  ): Promise<any> {
     return this._call('POST', endpoint, params, {
       ...callOptions,
       isPublicApi: false,
@@ -254,7 +270,7 @@ export default abstract class BaseRestClient {
     endpoint: string,
     params?: FileUploadRequestParams,
     callOptions?: RestCallOptions,
-  ) {
+  ): Promise<any> {
     return this._call('POST', endpoint, params, {
       ...callOptions,
       isPublicApi: false,
@@ -262,7 +278,11 @@ export default abstract class BaseRestClient {
     });
   }
 
-  deletePrivate(endpoint: string, params?: any, callOptions?: RestCallOptions) {
+  deletePrivate(
+    endpoint: string,
+    params?: any,
+    callOptions?: RestCallOptions,
+  ): Promise<any> {
     return this._call('DELETE', endpoint, params, {
       ...callOptions,
       isPublicApi: false,
