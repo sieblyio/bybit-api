@@ -1,8 +1,10 @@
-import {
-  ReferralFriendStatusV5,
-  ReferralProductLineV5,
-} from '../request/v5-user';
 import { PermissionsV5 } from '../shared-v5';
+
+/** Referral product line (same values as the request-side ReferralProductLineV5). */
+export type ReferralBusinessUnitV5 = 0 | 1 | 2 | 3 | 4 | 6 | 9;
+
+/** Invitee status (same values as the request-side ReferralFriendStatusV5). */
+export type ReferralUserStatusV5 = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 
 export interface CreateSubMemberResultV5 {
   uid: string;
@@ -221,7 +223,7 @@ export interface ReferralCommissionRecordV5 {
   paymentTime: number;
   /** Commission rate. */
   rate: string;
-  businessUnit: ReferralProductLineV5;
+  businessUnit: ReferralBusinessUnitV5;
   commissionOriginCoin: string;
   /** Commission amount in the original currency. */
   commissionOriginAmount: string;
@@ -430,7 +432,7 @@ export interface ReferralUserInvitationRecordV5 {
   userIdMask: string;
   /** Invitee registration timestamp. */
   signTime: number;
-  userStatus: ReferralFriendStatusV5;
+  userStatus: ReferralUserStatusV5;
   /** Total commission, at most eight decimal places. */
   totalCommission: string;
   /**

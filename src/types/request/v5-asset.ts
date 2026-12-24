@@ -162,25 +162,8 @@ export interface WithdrawParamsV5 {
   accountType: string;
   feeType?: 0 | 1;
   requestId?: string;
-  /**
-   * Required for Bybit Turkey (TR) site users when creating a withdrawal. Omitted for other regions unless the API requires it.
-   */
-  transactionPurpose?: string;
-  /**
-   * Travel Rule questionnaire JSON string (max 16384 bytes). Takes precedence over `beneficiary` / `transactionPurpose` when both are set.
-   */
+  /** Travel Rule questionnaire JSON string (max 16384 bytes). */
   questionnaire?: string;
-  beneficiary?: {
-    vaspEntityId?: string;
-    beneficiaryName?: string;
-    beneficiaryLegalType?: string;
-    beneficiaryWalletType?: string;
-    beneficiaryUnhostedWalletType?: string;
-    beneficiaryPoiNumber?: string;
-    beneficiaryPoiType?: string;
-    beneficiaryPoiIssuingCountry?: string;
-    beneficiaryPoiExpiredDate?: string;
-  };
 }
 
 export interface ConvertCoinsParamsV5 {

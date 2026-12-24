@@ -95,6 +95,7 @@ export interface FeeRateV5 {
   baseCoin: string;
   takerFeeRate: string;
   makerFeeRate: string;
+  /** Returns an empty string (`""`) from 29 Dec 2026 as Bybit phases out RPI. */
   rpiMakerFeeRate?: string;
 }
 

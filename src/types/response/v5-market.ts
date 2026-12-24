@@ -124,6 +124,7 @@ export interface OptionInstrumentInfoV5 {
     minPrice: string;
     maxPrice: string;
     tickSize: string;
+    tickSizeStep?: { min: string; max: string; tickSize: string }[];
   };
   lotSizeFilter: {
     maxOrderQty: string;
@@ -501,6 +502,7 @@ export interface FeeGroupLevelV5 {
   takerFeeRate: string; // Taker fee rate
   makerFeeRate: string; // Maker fee rate
   makerRebate: string; // Maker rebate fee rate
+  /** Returns an empty string (`""`) from 29 Dec 2026 as Bybit phases out RPI. */
   rpiMakerRebate?: string;
 }
 

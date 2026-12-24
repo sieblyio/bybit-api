@@ -245,18 +245,25 @@ export type WSKlineEventV5 = WSPublicTopicEventV5<
 >;
 
 export interface WSLiquidationV5 {
+  /** Liquidation timestamp in milliseconds. */
   T: number;
+  /** Symbol. */
   s: string;
+  /** `Buy` means a long position was liquidated. `Sell` means a short position was liquidated. */
   S: OrderSideV5;
+  /** Liquidated position size. */
   v: string;
+  /** Bankruptcy price. */
   p: string;
 }
 
-export type WSLiquidationEventV5 = WSPublicTopicEventV5<
-  string,
-  'snapshot',
-  WSLiquidationV5[]
->;
+export type WSLiquidationEventV5 = Omit<
+  WSPublicTopicEventV5<string, 'snapshot', WSLiquidationV5[]>,
+  'cts'
+> & {
+  /** Matching engine timestamp, omitted by Bybit on `allLiquidation` events. */
+  cts?: number;
+};
 
 export interface WSPositionV5 {
   category: string;
@@ -381,6 +388,7 @@ export interface WSAccountOrderV5 {
   createdTime: string;
   updatedTime: string;
   cumFeeDetail?: Record<string, string>; // Cumulative trading fee details instead of cumExecFee and feeCurrency
+  /** RPI taker access for the order. Bybit is phasing out RPI orders. */
   rpiTakerAccess?: boolean;
   rpiMatchedQty?: string;
 }

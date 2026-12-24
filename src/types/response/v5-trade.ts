@@ -72,6 +72,7 @@ export interface AccountOrderV5 {
   updatedTime: string;
   extraFees: string;
   cumFeeDetail?: Record<string, string>; // Cumulative trading fee details instead of cumExecFee
+  /** RPI taker access for the order. Bybit is phasing out RPI orders. */
   rpiTakerAccess?: boolean;
   rpiMatchedQty?: string;
   fromAccount?: string;
