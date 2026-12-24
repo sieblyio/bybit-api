@@ -1094,7 +1094,7 @@ export class RestClientV5 extends BaseRestClient {
    * Contract: 50-level of RPI orderbook data
    * Spot: 50-level of RPI orderbook data
    *
-   * Bybit expects to deprecate `/v5/market/rpi_orderbook` in early 2027 as
+   * @deprecated Bybit expects to deprecate `/v5/market/rpi_orderbook` in early 2027 as
    * part of the RPI phase-out.
    */
   getRPIOrderbook(
