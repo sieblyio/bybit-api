@@ -1,4 +1,4 @@
-# Node.js & JavaScript SDK for Bybit REST API, WebSocket API & WebSocket Events
+# Bybit TypeScript, JavaScript & Node.js SDK for REST API, WebSocket API & WebSocket Events
 
 [![Build & Test](https://github.com/sieblyio/bybit-api/actions/workflows/e2etest.yml/badge.svg?branch=master)](https://github.com/sieblyio/bybit-api/actions/workflows/e2etest.yml)
 [![npm version](https://img.shields.io/npm/v/bybit-api)][1]
